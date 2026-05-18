@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Dwarkesh - Room Booking</title>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: linear-gradient(135deg, #2f4f4f 0%, #1a3333 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== SCROLL PROGRESS BAR ===== */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 4px;
+            background: linear-gradient(90deg, #ff6a00, #ff8c00);
+            z-index: 100001;
+            transition: width 0.1s ease;
+        }
+
+        /* ===== BACK TO TOP BUTTON ===== */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #ff6a00, #ff8c00);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 9999;
+            box-shadow: 0 5px 20px rgba(255, 106, 0, 0.4);
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 10px 30px rgba(255, 106, 0, 0.6);
+        }
+
+        /* ===== NAVBAR ===== */
+        header {
+            height: 60px;
+            padding: 12px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        header.scrolled {
+            padding: 8px 30px;
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .logo { 
+            font-size: 22px; 
+            font-weight: bold; 
+            color: #000; 
+            text-transform: uppercase; 
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        .logo span { 
+            color: #ff8c00; 
+            margin-right: 5px; 
+            display: inline-block;
+            animation: logoBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes logoBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        nav { display: flex; gap: 15px; }
+        nav a { 
+            color: #333; 
+            text-decoration: none; 
+            margin-left: 25px; 
+            font-size: 15px; 
+            font-weight: 500; 
+            transition: all 0.3s ease; 
+            padding: 8px 16px;
+            border-radius: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        nav a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,106,0,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        nav a:hover::before {
+            left: 100%;
+        }
+
+        nav a:hover { 
+            color: #ff8c00; 
+            background: rgba(255, 106, 0, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 106, 0, 0.3);
+        }
+
+        .menu-btn {
+            display: none;
+            font-size: 26px;
+            cursor: pointer;
+            color: #333;
+        }
+
+        .menu-btn:hover {
+            color: #ff6a00;
+        }
+
+        /* ===== BOOKING SECTION ===== */
+        .booking-section {
+            padding: 80px 20px 50px;
+            min-height: 100vh;
+        }
+
+        .booking-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .booking-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .booking-header h2 {
+            font-size: 2.5rem;
+            color: white;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.8);
+            margin-bottom: 10px;
+        }
+
+        .booking-header p {
+            color: rgba(255,255,255,0.8);
+            font-size: 1.1rem;
+        }
+
+        /* ===== BOOKING FORM ===== */
+        .booking-form-container {
+            background: rgba(255,255,255,0.98);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            border: 3px solid #ff6a00;
+        }
+
+        .booking-form-container h3 {
+            color: #ff6a00;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 1.8rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            outline: none;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #ff6a00;
+            box-shadow: 0 0 15px rgba(255,106,0,0.3);
+        }
+
+        /* ===== PRICE DISPLAY ===== */
+        .price-display {
+            background: linear-gradient(135deg, #fff8f3, #ffe8d6);
+            border: 2px solid #ff6a00;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 25px 0;
+            text-align: center;
+        }
+
+        .price-display .label {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 5px;
+        }
+
+        .price-display .amount {
+            font-size: 2.5rem;
+            color: #ff6a00;
+            font-weight: bold;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff6a00, #ff8c00);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 106, 0, 0.4);
+        }
+
+        /* ===== SUCCESS SECTION ===== */
+        .success-section {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .success-section.active {
+            display: block;
+            animation: successPop 0.5s ease;
+        }
+
+        @keyframes successPop {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .success-icon {
+            font-size: 5rem;
+            color: #2ed573;
+            margin-bottom: 20px;
+        }
+
+        .success-section h2 {
+            color: #2ed573;
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        .success-section p {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background: linear-gradient(135deg, #222, #444);
+            color: white;
+            padding: 40px 20px 20px;
+            font-size: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #ff6a00, transparent);
+            animation: footerLine 3s ease-in-out infinite;
+        }
+
+        @keyframes footerLine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .footer-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        footer h4 {
+            margin-bottom: 15px;
+            color: #ff6a00;
+            font-size: 16px;
+            transition: transform 0.3s ease;
+        }
+
+        footer h4:hover {
+            transform: translateX(5px);
+        }
+
+        footer a {
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-block;
+            position: relative;
+        }
+
+        footer a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #ff6a00;
+            transition: width 0.3s ease;
+        }
+
+        footer a:hover {
+            color: #ff6a00;
+            transform: translateX(5px);
+        }
+
+        footer a:hover::after {
+            width: 100%;
+        }
+
+        .copyright {
+            text-align: center;
+            font-size: 13px;
+            opacity: 0.85;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .footer-inner {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 12px 20px;
+            }
+
+            nav {
+                display: none;
+                flex-direction: column;
+                width: 100%;
+                background: rgba(255,255,255,0.98);
+                position: absolute;
+                top: 60px;
+                left: 0;
+                padding: 10px 0;
+                box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+                z-index: 999;
+                backdrop-filter: blur(10px);
+            }
+
+            nav.show {
+                display: flex;
+            }
+
+            nav a {
+                margin: 0;
+                padding: 12px 20px;
+                border-bottom: 1px solid #eee;
+                width: 100%;
+                text-align: center;
+            }
+
+            .menu-btn {
+                display: block;
+            }
+
+            .booking-section {
+                padding: 60px 15px 40px;
+            }
+
+            .booking-header h2 {
+                font-size: 1.8rem;
+            }
+
+            .booking-form-container {
+                padding: 25px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-inner {
+                grid-template-columns: 1fr;
+                gap: 25px;
+                text-align: left;
+            }
+
+            .back-to-top {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+                bottom: 20px;
+                right: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 18px;
+            }
+
+            .booking-header h2 {
+                font-size: 1.5rem;
+            }
+
+            .price-display .amount {
+                font-size: 2rem;
+            }
+        }
+    </style>
+
+</head>
+<body>
+
+<!-- SCROLL PROGRESS -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- BACK TO TOP -->
+<div class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</div>
+
+<header id="navbar">
+    <div class="logo" onclick="window.location.href='home.html'">HOTEL <span>DWARKESH</span></div>
+    <nav id="menu">
+        <a href="home.html">Home</a>
+        <a href="menu.html">Menu</a>
+        <a href="gallary.html">Gallery</a>
+        <a href="room buking page.html">Room book</a>
+        <a href="contact.html">Contact</a>
+        <a href="about.html">About</a>
+    </nav>
+    <div class="menu-btn" onclick="toggleMenu()">☰</div>
+</header>
+
+<!-- BOOKING SECTION -->
+<section class="booking-section">
+    <div class="booking-container">
+        <div class="booking-header">
+            <h2>🏨 Book Your Room</h2>
+            <p>Fill in your details to reserve your stay</p>
+        </div>
+
+        <div class="booking-form-container" id="bookingFormContainer">
+            <h3>Room Booking Details</h3>
+            
+            <form id="bookingForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Guest Name *</label>
+                        <input type="text" id="guestName" placeholder="Enter your full name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Mobile Number *</label>
+                        <input type="tel" id="mobile" placeholder="Enter 10 digit mobile number" required maxlength="10">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Check-in Date *</label>
+                        <input type="date" id="checkin" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Check-out Date *</label>
+                        <input type="date" id="checkout" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Select Room *</label>
+                        <select id="roomSelect" required onchange="calculatePrice()">
+                            <option value="">Select Room</option>
+                            <option value="Single Standard">Single Standard</option>
+                            <option value="Deluxe Twin">Deluxe Twin</option>
+                            <option value="Executive Suite">Executive Suite</option>
+                            <option value="Family Comfort">Family Comfort</option>
+                            <option value="Garden View">Garden View</option>
+                            <option value="Royal Honeymoon">Royal Honeymoon</option>
+                            <option value="Business Class">Business Class</option>
+                            <option value="Sea Breeze Suite">Sea Breeze Suite</option>
+                            <option value="Premium Studio">Premium Studio</option>
+                            <option value="Presidential Penthouse">Presidential Penthouse</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Select Stay Type *</label>
+                        <select id="stayType" required onchange="calculatePrice()">
+                            <option value="">Select Stay Type</option>
+                            <option value="1hour">1 Hour</option>
+                            <option value="2hour">2 Hour</option>
+                            <option value="4hour">4 Hour</option>
+                            <option value="6hour">6 Hour</option>
+                            <option value="8hour">8 Hour</option>
+                            <option value="day">Only Day (8AM - 6PM)</option>
+                            <option value="night">Only Night (8PM - 8AM)</option>
+                            <option value="full" selected>Full Day & Night</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="price-display">
+                    <div class="label">Total Amount</div>
+                    <div class="amount">₹<span id="totalPrice">0</span></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Confirm Booking</button>
+            </form>
+        </div>
+
+        <!-- SUCCESS SECTION -->
+        <div class="booking-form-container success-section" id="successSection">
+            <div class="success-icon">✅</div>
+            <h2>Booking Successful!</h2>
+            <p>Your room has been booked successfully. Enjoy your stay at Hotel Dwarkesh!</p>
+            <button onclick="downloadReceipt()" class="btn btn-primary" style="max-width: 300px; margin: 0 auto;">📄 Download Receipt</button>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer>
+    <div class="footer-inner">
+        <div data-aos="fade-up" data-aos-delay="100">
+            <h4>Contact Info</h4>
+            <p>Mobile: +91 6353848203</p>
+            <p>Mobile: +91 9429720729</p>
+            <p>Email: hoteldwarkesh08@gmail.com</p>
+        </div>
+
+        <div data-aos="fade-up" data-aos-delay="200">
+            <h4>Quick Links</h4>
+            <a href="home.html">Home</a><br>
+            <a href="menu.html">Menu</a><br>
+            <a href="gallary.html">Gallery</a><br>
+            <a href="room buking page.html">Room Book</a><br>
+            <a href="contact.html">Contact</a><br>
+            <a href="about.html">About</a><br>
+        </div>
+
+        <div data-aos="fade-up" data-aos-delay="300">
+            <h4>Social Media</h4>
+            <a href="https://www.instagram.com/your_username/" target="_blank">
+                <img src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png" width="35" style="margin:10px;">
+            </a>
+            <a href="https://www.facebook.com/your_username/" target="_blank">
+                <img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" width="35" style="margin:10px;">
+            </a>
+            <a href="https://twitter.com/your_username/" target="_blank">
+                <img src="https://cdn-icons-png.flaticon.com/512/733/733579.png" width="35" style="margin:10px;">
+            </a>
+        </div>
+
+        <div data-aos="fade-up" data-aos-delay="400">
+            <h4>Owners</h4>
+            <p>Soham Prajapati</p>
+            <p>Kishan Rajpurohit</p>
+        </div>
+    </div>
+
+    <div class="copyright">
+        © 2026 Hotel Dwarkesh. All Rights Reserved.
+    </div>
+</footer>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+<script>
+    // Initialize AOS
+    AOS.init({
+        duration: 800,
+        easing: 'ease-out-cubic',
+        once: true,
+        offset: 100
+    });
+
+    // ===== SCROLL PROGRESS & NAVBAR =====
+    window.addEventListener('scroll', function() {
+        const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+        const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const scrolled = (winScroll / height) * 100;
+        document.getElementById('scrollProgress').style.width = scrolled + '%';
+
+        const navbar = document.getElementById('navbar');
+        if (winScroll > 50) {
+            navbar.classList.add('scrolled');
+        } else {
+            navbar.classList.remove('scrolled');
+        }
+
+        const backToTop = document.getElementById('backToTop');
+        if (winScroll > 300) {
+            backToTop.classList.add('visible');
+        } else {
+            backToTop.classList.remove('visible');
+        }
+    });
+
+    function scrollToTop() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ===== MOBILE MENU =====
+    function toggleMenu() {
+        document.getElementById("menu").classList.toggle("show");
+    }
+
+    document.addEventListener('click', function(event) {
+        const menu = document.getElementById('menu');
+        const menuBtn = document.querySelector('.menu-btn');
+
+        if (window.innerWidth <= 768) {
+            if (!menu.contains(event.target) && !menuBtn.contains(event.target)) {
+                menu.classList.remove('show');
+            }
+        }
+    });
+
+    window.addEventListener('resize', function() {
+        if (window.innerWidth > 768) {
+            document.getElementById('menu').classList.remove('show');
+        }
+    });
+
+    // Room data with prices
+    const rooms = {
+        "Single Standard": { day: 800, night: 1000, full: 1500 },
+        "Deluxe Twin": { day: 1200, night: 1500, full: 2400 },
+        "Executive Suite": { day: 2000, night: 2500, full: 4000 },
+        "Family Comfort": { day: 2500, night: 3000, full: 5000 },
+        "Garden View": { day: 1500, night: 1800, full: 3000 },
+        "Royal Honeymoon": { day: 3000, night: 4000, full: 6500 },
+        "Business Class": { day: 1800, night: 2200, full: 3500 },
+        "Sea Breeze Suite": { day: 3500, night: 4500, full: 7500 },
+        "Premium Studio": { day: 1400, night: 1700, full: 2800 },
+        "Presidential Penthouse": { day: 5000, night: 7000, full: 11000 }
+    };
+
+    // ===== GET URL PARAMETERS =====
+    function getUrlParams() {
+        const params = new URLSearchParams(window.location.search);
+        return {
+            room: params.get('room')
+        };
+    }
+
+    // ===== INITIALIZE PAGE =====
+    document.addEventListener('DOMContentLoaded', function() {
+        const params = getUrlParams();
+        
+        if (params.room) {
+            document.getElementById("roomSelect").value = params.room;
+            calculatePrice();
+        }
+
+        // Set minimum date to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('checkin').setAttribute('min', today);
+        document.getElementById('checkout').setAttribute('min', today);
+    });
+
+    // ===== CALCULATE PRICE =====
+    function calculatePrice() {
+        const roomName = document.getElementById('roomSelect').value;
+        const stayType = document.getElementById('stayType').value;
+        const checkin = document.getElementById('checkin').value;
+        const checkout = document.getElementById('checkout').value;
+
+        if (!roomName || !stayType) {
+            document.getElementById('totalPrice').innerText = '0';
+            return;
+        }
+
+        const roomData = rooms[roomName];
+        if (!roomData) {
+            document.getElementById('totalPrice').innerText = '0';
+            return;
+        }
+
+        // Calculate nights
+        let nights = 1;
+        if (checkin && checkout) {
+            const d1 = new Date(checkin);
+            const d2 = new Date(checkout);
+            const diffTime = d2 - d1;
+            nights = Math.max(1, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
+        }
+
+        const full = roomData.full;
+        const day = roomData.day;
+        const night = roomData.night;
+
+        const hourlyMap = {
+            "1hour": full * 0.15,
+            "2hour": full * 0.25,
+            "4hour": full * 0.40,
+            "6hour": full * 0.60,
+            "8hour": full * 0.80,
+            "day": day,
+            "night": night,
+            "full": full
+        };
+
+        let price = hourlyMap[stayType] || full;
+
+        if (["day", "night", "full"].includes(stayType)) {
+            price = price * nights;
+        }
+
+        document.getElementById('totalPrice').innerText = Math.round(price);
+    }
+
+    // Update checkout min date when checkin changes
+    document.getElementById('checkin').addEventListener('change', function() {
+        document.getElementById('checkout').setAttribute('min', this.value);
+        calculatePrice();
+    });
+
+    document.getElementById('checkout').addEventListener('change', calculatePrice);
+
+    // ===== FORM SUBMIT =====
+    document.getElementById("bookingForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        const name = document.getElementById("guestName").value;
+        const mobile = document.getElementById("mobile").value;
+        const checkin = document.getElementById("checkin").value;
+        const checkout = document.getElementById("checkout").value;
+        const room = document.getElementById("roomSelect").value;
+        const stayType = document.getElementById("stayType").value;
+
+        if (!name || !mobile || !checkin || !checkout || !room || !stayType) {
+            alert("Please fill all required fields");
+            return;
+        }
+
+        // Hide form and show success
+        document.getElementById("bookingFormContainer").style.display = "none";
+        document.getElementById("successSection").classList.add("active");
+
+        // Scroll to success
+        document.getElementById("successSection").scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // ===== DOWNLOAD RECEIPT =====
+    function downloadReceipt() {
+        if (!window.jspdf) {
+            alert("PDF library loading... please try again in a moment.");
+            return;
+        }
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        const name = document.getElementById("guestName").value;
+        const phone = document.getElementById("mobile").value;
+        const room = document.getElementById("roomSelect").value;
+        const stayType = document.getElementById("stayType").value;
+        const checkin = document.getElementById("checkin").value;
+        const checkout = document.getElementById("checkout").value;
+        const total = document.getElementById("totalPrice").innerText;
+
+        // ===== HEADER =====
+        doc.setFillColor(255, 106, 0);
+        doc.rect(0, 0, 210, 40, "F");
+
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(24);
+        doc.setFont("helvetica", "bold");
+        doc.text("HOTEL DWARKESH", 105, 22, { align: "center" });
+
+        doc.setFontSize(11);
+        doc.setFont("helvetica", "normal");
+        doc.text("Premium Room Booking Receipt", 105, 30, { align: "center" });
+
+        // ===== BORDER =====
+        doc.setDrawColor(255, 106, 0);
+        doc.setLineWidth(1.5);
+        doc.roundedRect(10, 48, 190, 180, 8, 8);
+
+        // ===== DETAILS =====
+        let y = 70;
+
+        function row(label, value) {
+            doc.setTextColor(80, 80, 80);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(11);
+            doc.text(label, 30, y);
+            doc.setTextColor(0, 0, 0);
+            doc.setFont("helvetica", "normal");
+            doc.text(String(value || "-"), 120, y);
+            y += 14;
+        }
+
+        doc.setFontSize(14);
+        doc.setTextColor(255, 106, 0);
+        doc.setFont("helvetica", "bold");
+        doc.text("BOOKING DETAILS", 105, y, { align: "center" });
+        y += 15;
+
+        row("Guest Name:", name);
+        row("Mobile:", phone);
+        row("Room:", room);
+        row("Stay Type:", stayType);
+        row("Check-in:", checkin);
+        row("Check-out:", checkout);
+
+        y += 5;
+        doc.setTextColor(255, 106, 0);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(16);
+        doc.text("Total Amount: Rs. " + total, 105, y, { align: "center" });
+
+        // ===== QR CODE =====
+        try {
+            const qrCanvas = document.createElement("canvas");
+            new QRCode(qrCanvas, {
+                text: `Hotel Dwarkesh | ${name} | ${room} | Rs.${total}`,
+                width: 80,
+                height: 80
+            });
+
+            setTimeout(() => {
+                const img = qrCanvas.querySelector("img") || qrCanvas.querySelector("canvas");
+                if (img) {
+                    doc.addImage(img, "PNG", 150, 55, 40, 40);
+                }
+
+                // Footer
+                doc.setFont("helvetica", "italic");
+                doc.setFontSize(12);
+                doc.setTextColor(100, 100, 100);
+                doc.text("Thank you for choosing Hotel Dwarkesh!", 105, 270, { align: "center" });
+                doc.text("For queries, contact: +91 6353848203", 105, 278, { align: "center" });
+
+                doc.save("Hotel_Dwarkesh_Room_Receipt.pdf");
+            }, 500);
+        } catch(e) {
+            doc.setFont("helvetica", "italic");
+            doc.setFontSize(12);
+            doc.setTextColor(100, 100, 100);
+            doc.text("Thank you for choosing Hotel Dwarkesh!", 105, 270, { align: "center" });
+            doc.text("For queries, contact: +91 6353848203", 105, 278, { align: "center" });
+
+            doc.save("Hotel_Dwarkesh_Room_Receipt.pdf");
+        }
+    }
+</script>
+</body>
+</html>

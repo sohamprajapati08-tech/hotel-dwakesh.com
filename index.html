@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta charset="UTF-8">
+    <title>Hotel Dwarkesh</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" crossorigin="anonymous">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        html { 
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        /* ===== CSS VARIABLES FOR THEME ===== */
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-card: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #555555;
+            --text-muted: #666666;
+            --border-color: #eeeeee;
+            --shadow-color: rgba(0,0,0,0.1);
+            --shadow-hover: rgba(0,0,0,0.15);
+            --accent-color: #ff6a00;
+            --accent-secondary: #ff8c00;
+            --nav-bg: rgba(255,255,255,0.95);
+            --footer-bg-start: #222;
+            --footer-bg-end: #444;
+            --footer-text: #ffffff;
+            --loader-bg: #0a0a0a;
+        }
+
+        /* ===== DARK MODE VARIABLES ===== */
+        [data-theme="dark"] {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --bg-card: #1e1e1e;
+            --text-primary: #ffffff;
+            --text-secondary: #e0e0e0;
+            --text-muted: #b0b0b0;
+            --border-color: #333333;
+            --shadow-color: rgba(0,0,0,0.3);
+            --shadow-hover: rgba(0,0,0,0.5);
+            --accent-color: #ff8c00;
+            --accent-secondary: #ffb700;
+            --nav-bg: rgba(15,15,15,0.95);
+            --footer-bg-start: #0a0a0a;
+            --footer-bg-end: #1a1a1a;
+            --footer-text: #ffffff;
+            --loader-bg: #000000;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        /* ===== THEME TOGGLE BUTTON ===== */
+        .theme-toggle {
+            position: fixed;
+            top: 80px;
+            right: 15px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-secondary));
+            border: none;
+            cursor: pointer;
+            z-index: 9998;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255,106,0,0.3);
+            transition: all 0.3s ease;
+            animation: themePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes themePulse {
+            0%, 100% { box-shadow: 0 4px 15px rgba(255,106,0,0.3); }
+            50% { box-shadow: 0 6px 25px rgba(255,106,0,0.5); }
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: 0 6px 25px rgba(255,106,0,0.5);
+        }
+
+        .theme-toggle i {
+            transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] .theme-toggle .fa-sun {
+            display: none;
+        }
+
+        [data-theme="light"] .theme-toggle .fa-moon,
+        :root:not([data-theme]) .theme-toggle .fa-moon,
+        :root[data-theme="light"] .theme-toggle .fa-moon {
+            display: none;
+        }
+
+        /* ===== TRENDING LOADER ===== */
+        .loader-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: var(--loader-bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100000;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+            overflow: hidden;
+        }
+
+        .loader-container.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .loader-container::before {
+            content: '';
+            position: absolute;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(255,106,0,0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: pulse-bg 4s ease-in-out infinite;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        @keyframes pulse-bg {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
+            50% { transform: translate(-50%, -50%) scale(1.3); opacity: 1; }
+        }
+
+        .loader-content {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            padding: 20px;
+        }
+
+        .loader-rings {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 30px;
+        }
+
+        .ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 3px solid transparent;
+        }
+
+        .ring-1 {
+            width: 120px; height: 120px;
+            top: 0; left: 0;
+            border-top-color: #ff6a00;
+            border-right-color: #ff6a00;
+            animation: spin 1.2s linear infinite;
+        }
+
+        .ring-2 {
+            width: 90px; height: 90px;
+            top: 15px; left: 15px;
+            border-bottom-color: #ff8c00;
+            border-left-color: #ff8c00;
+            animation: spin 0.9s linear infinite reverse;
+        }
+
+        .ring-3 {
+            width: 60px; height: 60px;
+            top: 30px; left: 30px;
+            border-top-color: #ffb700;
+            animation: spin 0.6s linear infinite;
+        }
+
+        .ring-center {
+            position: absolute;
+            width: 36px; height: 36px;
+            top: 42px; left: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            animation: centerPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes centerPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loader-title {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 6px;
+            color: #fff;
+            margin-bottom: 6px;
+            overflow: hidden;
+            white-space: nowrap;
+            width: 0;
+            animation: typewriter 1.2s steps(12) 0.3s forwards;
+        }
+
+        .loader-subtitle {
+            font-size: 0.85rem;
+            letter-spacing: 4px;
+            color: #ff6a00;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: fadeUp 0.8s ease 1.5s forwards;
+        }
+
+        @keyframes typewriter {
+            to { width: 100%; }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .loader-dots {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 28px;
+        }
+
+        .dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: #ff6a00;
+            animation: dotBounce 1.2s ease-in-out infinite;
+        }
+
+        .dot:nth-child(1) { animation-delay: 0s; }
+        .dot:nth-child(2) { animation-delay: 0.2s; background: #ff8c00; }
+        .dot:nth-child(3) { animation-delay: 0.4s; background: #ffb700; }
+        .dot:nth-child(4) { animation-delay: 0.6s; background: #fff; }
+
+        @keyframes dotBounce {
+            0%, 100% { transform: translateY(0); opacity: 0.4; }
+            50% { transform: translateY(-12px); opacity: 1; }
+        }
+
+        .loader-percentage {
+            color: rgba(255,255,255,0.4);
+            font-size: 0.75rem;
+            margin-top: 16px;
+            letter-spacing: 2px;
+            font-weight: 500;
+        }
+
+        .loader-corner {
+            position: absolute;
+            width: 40px; height: 40px;
+        }
+
+        .loader-corner-tl { top: 30px; left: 30px; border-top: 2px solid #ff6a00; border-left: 2px solid #ff6a00; }
+        .loader-corner-tr { top: 30px; right: 30px; border-top: 2px solid #ff6a00; border-right: 2px solid #ff6a00; }
+        .loader-corner-bl { bottom: 30px; left: 30px; border-bottom: 2px solid #ff6a00; border-left: 2px solid #ff6a00; }
+        .loader-corner-br { bottom: 30px; right: 30px; border-bottom: 2px solid #ff6a00; border-right: 2px solid #ff6a00; }
+
+        /* ===== NAVBAR ===== */
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background: var(--nav-bg);
+            position: fixed;
+            top: 0; width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 10px var(--shadow-color);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .nav.scrolled {
+            padding: 8px 20px;
+            background: var(--nav-bg);
+            box-shadow: 0 5px 20px var(--shadow-hover);
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--text-primary);
+            transition: transform 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .logo:hover { transform: scale(1.05); }
+
+        .logo span {
+            color: var(--accent-color);
+            display: inline-block;
+            animation: logoBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes logoBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        .menu {
+            display: flex;
+            gap: 10px;
+        }
+
+        .menu a {
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 500;
+            padding: 6px 12px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .menu a:hover {
+            color: var(--accent-color);
+            background: rgba(255,106,0,0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255,106,0,0.3);
+        }
+
+        .menu-btn {
+            display: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-primary);
+            padding: 5px;
+        }
+
+        /* ===== VIDEO SECTION ===== */
+        .video-section {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            margin-top: 60px;
+        }
+
+        .video-section video {
+            width: 100%;
+            height: 120%;
+            object-fit: cover;
+            position: absolute;
+            top: -10%;
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .welcome-text {
+            color: #ffffff;
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-shadow: 3px 3px 15px rgba(0,0,0,0.8);
+            padding: 20px 30px;
+            border: 3px solid transparent;
+            border-radius: 20px;
+            transition: all 0.4s ease;
+            cursor: pointer;
+            line-height: 1.3;
+        }
+
+        .welcome-text:hover {
+            color: var(--accent-color);
+            transform: scale(1.05) translateY(-5px);
+            text-shadow: 0 0 30px rgba(255,106,0,0.8);
+            border-color: var(--accent-color);
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(5px);
+        }
+
+        /* ===== SLIDER ===== */
+        .carousel {
+            width: 95%;
+            margin: 20px auto;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px var(--shadow-hover);
+        }
+
+        .slider-img {
+            height: 400px;
+            object-fit: cover;
+            transition: transform 1.5s ease;
+        }
+
+        .carousel-item:hover .slider-img { transform: scale(1.05); }
+
+        .carousel-caption {
+            background: rgba(0,0,0,0.5);
+            padding: 15px;
+            border-radius: 10px;
+            bottom: 20px;
+        }
+
+        .carousel-caption h2 { font-size: 1.8rem; margin-bottom: 5px; }
+        .carousel-caption p { font-size: 1rem; margin: 0; }
+
+        /* ===== WHITE SECTION ===== */
+        .white-section {
+            background-color: var(--bg-secondary);
+            padding: 40px 0;
+            color: var(--text-primary);
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        .main {
+            width: 95%;
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .img-card {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .simple-card {
+            width: 100%;
+            height: auto;
+            min-height: 250px;
+            max-height: 350px;
+            object-fit: cover;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px var(--shadow-hover);
+            transition: all 0.4s ease;
+        }
+
+        .simple-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 45px var(--shadow-hover);
+        }
+
+        .text {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 12px 30px var(--shadow-color);
+            transition: all 0.5s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .text::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-color), var(--accent-secondary));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.5s ease;
+        }
+
+        .text:hover::before { transform: scaleX(1); }
+
+        .text:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px var(--shadow-hover);
+            border-color: var(--accent-color);
+        }
+
+        .text h3 {
+            margin-bottom: 12px;
+            font-size: 1.3rem;
+            color: var(--accent-color);
+        }
+
+        .text p, .text li {
+            font-size: 15px;
+            line-height: 1.7;
+            color: var(--text-secondary);
+        }
+
+        ul { padding-left: 20px; margin: 0; }
+
+        li {
+            margin-bottom: 8px;
+            transition: transform 0.3s ease;
+            color: var(--text-secondary);
+        }
+
+        li:hover { transform: translateX(5px); color: var(--accent-color); }
+
+        /* ===== FLOATING BUTTONS ===== */
+        .floating-btn {
+            position: fixed;
+            right: 15px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            z-index: 9999;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            border: none;
+            outline: none;
+        }
+
+        .floating-btn:hover {
+            transform: scale(1.1);
+            color: white;
+        }
+
+        .back-to-top {
+            bottom: 15px;
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-secondary));
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .map-btn { bottom: 75px; background: linear-gradient(135deg, #28a745, #20c997); }
+        .call-btn { bottom: 135px; background: linear-gradient(135deg, #007bff, #00c6ff); }
+        .whatsapp-btn { bottom: 195px; background: linear-gradient(135deg, #25D366, #128C7E); }
+
+        /* ===== MAP SECTION ===== */
+        .map-section {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+            padding: 50px 0;
+            transition: background 0.5s ease;
+        }
+
+        .map-container {
+            width: 95%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .map-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .map-header h2 {
+            font-size: 2rem;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .map-header h2::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-color), var(--accent-secondary));
+            border-radius: 2px;
+        }
+
+        .map-address {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px var(--shadow-color);
+            margin: 20px auto 25px;
+            max-width: 700px;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .map-address h3 { color: var(--accent-color); margin-bottom: 10px; font-size: 1.2rem; }
+        .map-address p { color: var(--text-secondary); font-size: 1rem; line-height: 1.6; margin: 0; }
+
+        .map-address .pincode {
+            display: inline-block;
+            background: var(--accent-color);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-top: 10px;
+            font-size: 0.85rem;
+        }
+
+        .map-wrapper {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 15px 50px var(--shadow-hover);
+            border: 4px solid var(--bg-card);
+        }
+
+        .map-wrapper iframe {
+            width: 100%;
+            height: 400px;
+            border: none;
+            filter: grayscale(0.2);
+            transition: filter 0.3s ease;
+        }
+
+        .map-wrapper:hover iframe { filter: grayscale(0); }
+
+        .map-info-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .info-card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 8px 25px var(--shadow-color);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-color);
+            box-shadow: 0 12px 35px rgba(255,106,0,0.2);
+        }
+
+        .info-icon { font-size: 1.8rem; margin-bottom: 8px; }
+        .info-card h4 { color: var(--accent-color); margin-bottom: 5px; font-size: 1rem; }
+        .info-card p { color: var(--text-muted); font-size: 0.9rem; margin: 0; line-height: 1.4; }
+
+        /* ===== SCROLL PROGRESS ===== */
+        .scroll-progress {
+            position: fixed;
+            top: 0; left: 0;
+            width: 0%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-color), var(--accent-secondary));
+            z-index: 100001;
+            transition: width 0.1s ease;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background: linear-gradient(135deg, var(--footer-bg-start), var(--footer-bg-end));
+            color: var(--footer-text);
+            padding: 40px 15px 20px;
+            font-size: 14px;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.5s ease;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
+            animation: footerLine 3s ease-in-out infinite;
+        }
+
+        @keyframes footerLine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .footer-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        footer h4 { 
+            margin-bottom: 15px; 
+            color: var(--accent-color); 
+            font-size: 1.1rem; 
+        }
+
+        footer a { 
+            color: var(--footer-text); 
+            text-decoration: none; 
+            transition: all 0.3s ease; 
+            display: inline-block; 
+            font-size: 0.9rem;
+            line-height: 1.8;
+        }
+
+        footer a:hover { color: var(--accent-color); transform: translateX(3px); }
+
+        .copyright {
+            text-align: center;
+            font-size: 0.85rem;
+            opacity: 0.85;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* ============================================
+           MOBILE RESPONSIVE - COMPLETE FIX
+           ============================================ */
+        
+        /* Tablet (max-width: 1024px) */
+        @media (max-width: 1024px) {
+            .welcome-text { font-size: 2rem; }
+            .footer-inner { grid-template-columns: repeat(2, 1fr); }
+            .map-info-cards { grid-template-columns: repeat(2, 1fr); }
+            .carousel-caption h2 { font-size: 1.5rem; }
+            .carousel-caption p { font-size: 0.9rem; }
+        }
+
+        /* Mobile Large (max-width: 768px) */
+        @media (max-width: 768px) {
+            html { font-size: 14px; }
+            
+            .theme-toggle {
+                top: 70px;
+                right: 12px;
+                width: 45px;
+                height: 45px;
+                font-size: 18px;
+            }
+            
+            .nav { 
+                padding: 10px 15px; 
+            }
+            
+            .nav.scrolled { padding: 8px 15px; }
+
+            .logo { font-size: 16px; }
+
+            .menu {
+                display: none;
+                flex-direction: column;
+                width: 100%;
+                background: var(--bg-card);
+                position: absolute;
+                top: 100%;
+                left: 0;
+                padding: 10px 0;
+                box-shadow: 0 5px 15px var(--shadow-hover);
+                gap: 0;
+                max-height: calc(100vh - 60px);
+                overflow-y: auto;
+            }
+
+            .menu a {
+                padding: 12px 20px;
+                border-bottom: 1px solid var(--border-color);
+                width: 100%;
+                border-radius: 0;
+                font-size: 15px;
+                color: var(--text-primary);
+            }
+
+            .menu a:hover {
+                background: rgba(255,106,0,0.1);
+                transform: none;
+                box-shadow: none;
+            }
+
+            .menu.show { display: flex; }
+            .menu-btn { display: block; }
+
+            .video-section { 
+                height: 70vh; 
+                margin-top: 50px; 
+            }
+            
+            .welcome-text { 
+                font-size: 1.4rem; 
+                padding: 15px 20px;
+                border-width: 2px;
+            }
+
+            .main { 
+                grid-template-columns: 1fr; 
+                gap: 15px;
+                width: 92%;
+            }
+            
+            .img-card:nth-child(1) { order: 1; }
+            .text:nth-child(2) { order: 2; }
+            .text:nth-child(3) { order: 4; }
+            .img-card:nth-child(4) { order: 3; }
+            .img-card:nth-child(5) { order: 5; }
+            .text:nth-child(6) { order: 6; }
+
+            .text { padding: 20px; }
+            
+            .simple-card { 
+                min-height: 200px;
+                max-height: 280px;
+                border-radius: 15px;
+            }
+
+            .carousel { 
+                width: 92%; 
+                margin: 15px auto;
+                border-radius: 12px;
+            }
+            
+            .slider-img { height: 280px; }
+            
+            .carousel-caption {
+                padding: 10px;
+                bottom: 10px;
+            }
+            
+            .carousel-caption h2 { font-size: 1.2rem; }
+            .carousel-caption p { font-size: 0.85rem; }
+
+            .white-section { padding: 30px 0; }
+
+            .footer-inner { 
+                grid-template-columns: 1fr; 
+                gap: 20px;
+                text-align: center;
+            }
+            
+            footer h4 { margin-bottom: 10px; }
+            
+            footer a:hover { transform: none; }
+
+            .map-header h2 { font-size: 1.5rem; }
+            
+            .map-wrapper iframe { height: 300px; }
+            
+            .map-info-cards { 
+                grid-template-columns: 1fr; 
+                gap: 12px;
+            }
+            
+            .map-address { 
+                padding: 15px; 
+                margin: 15px auto 20px;
+            }
+            
+            .map-address p { font-size: 0.95rem; }
+
+            .floating-btn {
+                width: 44px;
+                height: 44px;
+                font-size: 16px;
+                right: 12px;
+            }
+
+            .back-to-top { bottom: 12px; }
+            .map-btn { bottom: 66px; }
+            .call-btn { bottom: 120px; }
+            .whatsapp-btn { bottom: 174px; }
+
+            .loader-rings {
+                width: 90px;
+                height: 90px;
+                margin-bottom: 20px;
+            }
+            
+            .ring-1 { width: 90px; height: 90px; }
+            .ring-2 { width: 66px; height: 66px; top: 12px; left: 12px; }
+            .ring-3 { width: 44px; height: 44px; top: 23px; left: 23px; }
+            .ring-center { top: 30px; left: 30px; font-size: 16px; }
+            
+            .loader-title { font-size: 1.4rem; letter-spacing: 3px; }
+            .loader-subtitle { font-size: 0.75rem; letter-spacing: 2px; }
+            
+            .loader-corner { width: 25px; height: 25px; }
+            .loader-corner-tl, .loader-corner-tr { top: 15px; }
+            .loader-corner-bl, .loader-corner-br { bottom: 15px; }
+            .loader-corner-tl, .loader-corner-bl { left: 15px; }
+            .loader-corner-tr, .loader-corner-br { right: 15px; }
+        }
+
+        /* Mobile Small (max-width: 480px) */
+        @media (max-width: 480px) {
+            html { font-size: 13px; }
+            
+            .theme-toggle {
+                top: 65px;
+                right: 10px;
+                width: 42px;
+                height: 42px;
+                font-size: 16px;
+            }
+            
+            .video-section { height: 60vh; }
+            
+            .welcome-text { 
+                font-size: 1.1rem; 
+                padding: 12px 15px;
+                border-width: 2px;
+                border-radius: 12px;
+            }
+
+            .logo { font-size: 14px; }
+            
+            .menu a { padding: 10px 15px; font-size: 14px; }
+
+            .text h3 { font-size: 1.15rem; }
+            .text p, .text li { font-size: 13px; line-height: 1.6; }
+            
+            .main { width: 94%; gap: 12px; }
+            
+            .simple-card { 
+                min-height: 180px;
+                max-height: 240px;
+                border-radius: 12px;
+            }
+
+            .carousel { width: 94%; border-radius: 10px; }
+            .slider-img { height: 220px; }
+            
+            .carousel-caption h2 { font-size: 1.1rem; }
+            .carousel-caption p { font-size: 0.8rem; }
+
+            .map-header h2 { font-size: 1.3rem; }
+            .map-wrapper iframe { height: 250px; }
+            .map-address { padding: 12px; }
+            .map-address h3 { font-size: 1.1rem; }
+            .map-address p { font-size: 0.9rem; }
+
+            .floating-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 14px;
+                right: 10px;
+            }
+
+            .back-to-top { bottom: 10px; }
+            .map-btn { bottom: 60px; }
+            .call-btn { bottom: 110px; }
+            .whatsapp-btn { bottom: 160px; }
+
+            .footer-inner { gap: 15px; }
+            footer { padding: 30px 12px 15px; }
+            footer h4 { font-size: 1rem; }
+            
+            .loader-title { font-size: 1.2rem; letter-spacing: 2px; }
+            .loader-subtitle { font-size: 0.7rem; }
+        }
+
+        /* Extra Small Mobile (max-width: 360px) */
+        @media (max-width: 360px) {
+            .welcome-text { font-size: 1rem; padding: 10px 12px; }
+            .logo { font-size: 13px; }
+            .slider-img { height: 200px; }
+            .simple-card { min-height: 160px; }
+        }
+
+        /* Landscape Mode */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .video-section { height: 100vh; }
+            .welcome-text { font-size: 1.5rem; }
+            .nav { padding: 8px 15px; }
+            .menu { max-height: 80vh; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- THEME TOGGLE BUTTON -->
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+        <i class="fas fa-sun"></i>
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <!-- LOADING SCREEN -->
+    <div class="loader-container" id="loader">
+        <div class="loader-corner loader-corner-tl"></div>
+        <div class="loader-corner loader-corner-tr"></div>
+        <div class="loader-corner loader-corner-bl"></div>
+        <div class="loader-corner loader-corner-br"></div>
+
+        <div class="loader-content">
+            <div class="loader-rings">
+                <div class="ring ring-1"></div>
+                <div class="ring ring-2"></div>
+                <div class="ring ring-3"></div>
+                <div class="ring-center">🏨</div>
+            </div>
+
+            <div class="loader-title">HOTEL DWARKESH</div>
+            <div class="loader-subtitle">Kheralu · Gujarat · India</div>
+
+            <div class="loader-dots">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+
+            <div class="loader-percentage" id="loaderPercent">Loading... 0%</div>
+        </div>
+    </div>
+
+    <!-- SCROLL PROGRESS -->
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    <!-- FLOATING BUTTONS -->
+    <div class="floating-btn back-to-top" id="backToTop" onclick="scrollToTop()">
+        <i class="fas fa-chevron-up"></i>
+    </div>
+
+    <div class="floating-btn map-btn" onclick="scrollToMap()">
+        <i class="fas fa-map-marker-alt"></i>
+    </div>
+
+    <a href="tel:+916353848203" class="floating-btn call-btn">
+        <i class="fas fa-phone"></i>
+    </a>
+
+    <a href="https://wa.me/916353848203" class="floating-btn whatsapp-btn">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <!-- NAVBAR -->
+    <div class="nav" id="navbar">
+        <div class="logo"><span>HOTEL</span> DWARKESH</div>
+        <div class="menu" id="menu">
+            <a href="home.html">Home</a>
+            <a href="menu.html">Menu</a>
+            <a href="gallary.html">Gallery</a>
+            <a href="room buking page.html">Room Book</a>
+            <a href="contact.html">Contact</a>
+            <a href="about.html">About</a>
+        </div>
+        <div class="menu-btn" onclick="toggleMenu()">☰</div>
+    </div>
+
+    <!-- VIDEO SECTION -->
+    <div class="video-section" id="home">
+        <video autoplay muted loop playsinline id="parallaxVideo">
+            <source src="vidio.mp4" type="video/mp4">
+        </video>
+        <div class="video-overlay">
+            <div class="welcome-text" id="kineticText">
+                <p>"WELCOME TO HOTEL DWARKESH"</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDER -->
+    <div id="hotelSlider" class="carousel slide carousel-fade" data-bs-ride="carousel" data-aos="fade-up">
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#hotelSlider" data-bs-slide-to="0" class="active"></button>
+            <button type="button" data-bs-target="#hotelSlider" data-bs-slide-to="1"></button>
+            <button type="button" data-bs-target="#hotelSlider" data-bs-slide-to="2"></button>
+        </div>
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <img src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=1200&q=80" class="d-block w-100 slider-img" alt="Luxury Rooms">
+                <div class="carousel-caption">
+                    <h2>Luxury Rooms</h2>
+                    <p>Experience comfort like never before</p>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&q=80" class="d-block w-100 slider-img" alt="Delicious Food">
+                <div class="carousel-caption">
+                    <h2>Delicious Food</h2>
+                    <p>Enjoy tasty and hygienic meals</p>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&q=80" class="d-block w-100 slider-img" alt="Best Service">
+                <div class="carousel-caption">
+                    <h2>Best Service</h2>
+                    <p>We serve you like family</p>
+                </div>
+            </div>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#hotelSlider" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#hotelSlider" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
+
+    <!-- WHITE SECTION -->
+    <div class="white-section" id="about">
+        <div class="main">
+            <div class="img-card" data-aos="fade-up" data-aos-delay="100">
+                <img src="shawn-nmpW_WwwVSc-unsplash.jpg" alt="Hotel Image" class="simple-card" loading="lazy">
+            </div>
+            <div class="text" data-aos="fade-up" data-aos-delay="200">
+                <h3>* About Our Hotel</h3>
+                <p>"A warm welcome to our hotel. Our hotel is a perfect blend of cleanliness, comfort, and excellent service. We continuously strive to ensure that every guest feels at home."</p>
+            </div>
+            <div class="text" data-aos="fade-up" data-aos-delay="300">
+                <h3>⭐ Why Choose Us</h3>
+                <ul>
+                    <li>Clean and peaceful environment</li>
+                    <li>Quality and delicious food</li>
+                    <li>Quick and courteous service</li>
+                    <li>Family-friendly facilities</li>
+                    <li>Excellent amenities at affordable prices</li>
+                </ul>
+            </div>
+            <div class="img-card" data-aos="fade-up" data-aos-delay="400">
+                <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80" alt="Restaurant" class="simple-card" loading="lazy">
+            </div>
+            <div class="img-card" data-aos="fade-up" data-aos-delay="500">
+                <img src="proxyclick-visitor-management-system-VnACB-m22es-unsplash.jpg" alt="Staff" class="simple-card" loading="lazy">
+            </div>
+            <div class="text" data-aos="fade-up" data-aos-delay="600">
+                <h3>🍽️ Table Reservation</h3>
+                <p>"At our hotel, you can easily make table reservations. Advance booking is available for family dining, parties, and special occasions."</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAP SECTION -->
+    <div class="map-section" id="location" data-aos="fade-up">
+        <div class="map-container">
+            <div class="map-header">
+                <h2>📍 Find Us</h2>
+            </div>
+            <div class="map-address" data-aos="zoom-in" data-aos-delay="100">
+                <h3>🏨 Hotel Dwarkesh</h3>
+                <p>
+                    <strong>Chandra Pushpa Shopping Centre</strong><br>
+                    Shop No - 42, Vrundavan Circle<br>
+                    Near Gayatri Petrol Pump, Ambaji Highway<br>
+                    Kheralu, Mahesana, Gujarat
+                </p>
+                <span class="pincode">📮 PIN: 384325</span>
+            </div>
+            <div class="map-wrapper">
+                <iframe 
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3651.1234567890123!2d72.618950!3d23.885292!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x395c8f0f0f0f0f0f%3A0x0!2sVrundavan%20Circle%2C%20Kheralu%2C%20Gujarat!5e0!3m2!1sen!2sin!4v1234567890123!5m2!1sen!2sin"
+                    allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+            </div>
+            <div class="map-info-cards">
+                <div class="info-card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="info-icon">📍</div>
+                    <h4>Landmark</h4>
+                    <p>Near Gayatri Petrol Pump<br>Vrundavan Circle, Kheralu</p>
+                </div>
+                <div class="info-card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="info-icon">📞</div>
+                    <h4>Contact</h4>
+                    <p>+91 6353848203<br>hoteldwarkesh08@gmail.com</p>
+                </div>
+                <div class="info-card" data-aos="fade-up" data-aos-delay="300">
+                    <div class="info-icon">🕐</div>
+                    <h4>Open Hours</h4>
+                    <p>24 Hours Open<br>7 Days a Week</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer id="contact">
+        <div class="footer-inner">
+            <div data-aos="fade-up" data-aos-delay="100">
+                <h4>Contact Info</h4>
+                Mobile: +91 6353848203 (Soham Prajapati)<br>
+                Mobile: +91 9429720729 (Kishan Purohit)<br>
+                Email: hoteldwarkesh08@gmail.com
+            </div>
+            <div data-aos="fade-up" data-aos-delay="200">
+                <h4>Quick Links</h4>
+                <div><a href="home.html">Home</a></div>
+                <div><a href="menu.html">Menu</a></div>
+                <div><a href="gallary.html">Gallery</a></div>
+                <div><a href="room buking page.html">Room Book</a></div>
+                <div><a href="contact.html">Contact</a></div>
+                <div><a href="about.html">About</a></div>
+            </div>
+            <div data-aos="fade-up" data-aos-delay="300">
+                <h4>Social Media</h4>
+                <div><a href="https://www.instagram.com/your_username/" target="_blank">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png" width="35" style="margin:10px;" alt="Instagram">
+                </a></div>
+                <div><a href="https://www.facebook.com/your_username/" target="_blank">
+                    <img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" width="35" style="margin:10px;" alt="Facebook">
+                </a></div>
+                <div><a href="https://twitter.com/your_username/" target="_blank">
+                    <img src="https://cdn-icons-png.flaticon.com/512/733/733579.png" width="35" style="margin:10px;" alt="Twitter">
+                </a></div>
+            </div>
+            <div data-aos="fade-up" data-aos-delay="400">
+                <h4>Owner Name</h4>
+                <div>Soham Prajapati</div>
+                <div>Kishan Rajpurohit</div>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 Hotel Dwarkesh. All Rights Reserved.
+        </div>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script>
+        // Theme Toggle Functionality
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            
+            if (currentTheme === 'dark') {
+                html.setAttribute('data-theme', 'light');
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Check for saved theme preference or default to 'light'
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme) {
+                document.documentElement.setAttribute('data-theme', savedTheme);
+            } else {
+                // Check if user prefers dark mode
+                if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            }
+        }
+
+        // Load theme on page load
+        loadTheme();
+
+        // Loading screen
+        let loadProgress = 0;
+        const loaderPercent = document.getElementById('loaderPercent');
+        const progressInterval = setInterval(() => {
+            loadProgress += Math.floor(Math.random() * 12) + 4;
+            if (loadProgress > 100) loadProgress = 100;
+            loaderPercent.textContent = 'Loading... ' + loadProgress + '%';
+            if (loadProgress === 100) clearInterval(progressInterval);
+        }, 200);
+
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loader').classList.add('hidden');
+            }, 2800);
+        });
+
+        // Scroll events
+        window.addEventListener('scroll', function() {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('scrollProgress').style.width = scrolled + '%';
+
+            document.getElementById('navbar').classList.toggle('scrolled', winScroll > 50);
+            document.getElementById('backToTop').classList.toggle('visible', winScroll > 300);
+
+            // Parallax video
+            const video = document.getElementById('parallaxVideo');
+            if (video) video.style.transform = `translateY(${winScroll * 0.3}px)`;
+        });
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function scrollToMap() {
+            document.getElementById('location').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Mobile menu
+        function toggleMenu() {
+            document.getElementById("menu").classList.toggle("show");
+        }
+
+        // Close menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const menu = document.getElementById('menu');
+            const menuBtn = document.querySelector('.menu-btn');
+            if (!menu.contains(event.target) && !menuBtn.contains(event.target)) {
+                menu.classList.remove("show");
+            }
+        });
+
+        // Close menu on resize to desktop
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768) {
+                document.getElementById('menu').classList.remove("show");
+            }
+        });
+
+        // Touch event improvements for mobile
+        document.addEventListener('touchstart', function() {}, {passive: true});
+        
+        // Disable hover effects on touch devices
+        if ('ontouchstart' in window) {
+            document.body.classList.add('touch-device');
+        }
+    </script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        AOS.init({ 
+            duration: 800, 
+            easing: 'ease-out-cubic', 
+            once: true, 
+            offset: 50,
+            disable: function() {
+                return window.innerWidth < 480;
+            }
+        });
+    </script>
+</body>
+</html>
+

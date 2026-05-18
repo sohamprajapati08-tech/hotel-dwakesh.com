@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <title>Hotel Dwarkesh</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+     
+
+        /* ===== NAVBAR ===== */
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 40px;
+            background: rgba(255, 255, 255, 0.95);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .nav.scrolled {
+            padding: 8px 40px;
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            color: #333;
+            transition: transform 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        .logo span {
+            color: #ff6a00;
+            display: inline-block;
+            animation: logoBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes logoBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        .menu {
+            display: flex;
+            gap: 15px;
+        }
+
+        .menu a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,106,0,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .menu a:hover::before {
+            left: 100%;
+        }
+
+        .menu a:hover {
+            color: #ff6a00;
+            background: rgba(255, 106, 0, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 106, 0, 0.3);
+        }
+
+        .menu-btn {
+            display: none;
+            font-size: 26px;
+            cursor: pointer;
+            color: #333;
+        }
+
+        /* ===== VIDEO SECTION ===== */
+        .video-section {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            margin-top: 60px;
+        }
+
+        .video-section video {
+            width: 100%;
+            height: 120%;
+            object-fit: cover;
+            position: absolute;
+            top: -10%;
+            will-change: transform;
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.5s ease;
+        }
+
+        .video-section:hover .video-overlay {
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        /* ===== WELCOME TEXT ===== */
+        .welcome-text {
+            color: #ffffff;
+            text-align: center;
+            font-size: 3.5rem;
+            font-weight: bold;
+            text-shadow: 3px 3px 15px rgba(0, 0, 0, 0.8);
+            padding: 20px 40px;
+            border: 3px solid transparent;
+            border-radius: 20px;
+            transition: all 0.4s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-text:hover {
+            color: #ff6a00;
+            transform: scale(1.1) translateY(-10px);
+            text-shadow: 0 0 30px rgba(255, 106, 0, 0.8);
+            border-color: #ff6a00;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .welcome-text::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .welcome-text:hover::before {
+            left: 100%;
+        }
+
+        /* ===== SLIDER ===== */
+        .carousel {
+            width: 90%;
+            margin: 30px auto;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .slider-img {
+            height: 450px;
+            object-fit: cover;
+            transition: transform 1.5s ease;
+        }
+
+        .carousel-item:hover .slider-img {
+            transform: scale(1.05);
+        }
+
+        .carousel-caption h2 {
+            animation: slideDown 1s ease;
+            font-weight: bold;
+        }
+
+        .carousel-caption p {
+            animation: fadeIn 2s ease;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* ===== WHITE SECTION ===== */
+        .white-section {
+            background-color: #ffffff;
+            padding: 50px 0;
+            color: #333;
+        }
+
+        .main {
+            width: 90%;
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: center;
+        }
+
+        /* ===== SIMPLE IMAGE CARDS ===== */
+        .img-card {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .simple-card {
+            width: 100%;
+            height: auto;
+            min-height: 250px;
+            object-fit: cover;
+            border-radius: 24px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+            transition: all 0.4s ease;
+        }
+
+        .simple-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 25px 55px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ===== TEXT CARDS ===== */
+        .text {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(5px);
+            border-radius: 24px;
+            padding: 28px 32px;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.1);
+            transition: all 0.5s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border: 1px solid #eee;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .text::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #ff6a00, #ff8c00);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.5s ease;
+        }
+
+        .text:hover::before {
+            transform: scaleX(1);
+        }
+
+        .text:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 55px rgba(0, 0, 0, 0.15);
+            border-color: #ff6a00;
+        }
+
+        .text h3 {
+            margin-bottom: 12px;
+            font-size: 20px;
+            color: #ff6a00;
+            transition: transform 0.3s ease;
+        }
+
+        .text:hover h3 {
+            transform: translateX(10px);
+        }
+
+        .text p, .text li {
+            font-size: 16px;
+            line-height: 1.8;
+            color: #333;
+            transition: color 0.3s ease;
+        }
+
+        ul { padding-left: 22px; }
+        li { 
+            margin-bottom: 8px; 
+            transition: transform 0.3s ease;
+        }
+
+        li:hover {
+            transform: translateX(5px);
+            color: #ff6a00;
+        }
+        /* MAP BUTTON */
+.map-btn {
+    position: fixed;
+    bottom: 90px;
+    right: 30px;
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #28a745, #20c997);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    z-index: 9999;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    transition: 0.3s;
+}
+.map-btn i,
+.call-btn i {
+    font-size: 22px;
+}
+
+.map-btn:hover {
+    transform: scale(1.1);
+}
+
+/* CALL BUTTON */
+.call-btn {
+    position: fixed;
+    bottom: 150px;
+    right: 30px;
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #007bff, #00c6ff);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+    text-decoration: none;
+    z-index: 9999;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    transition: 0.3s;
+}
+
+.call-btn:hover {
+    transform: scale(1.1);
+}
+        /* ===== MAP SECTION ===== */
+        .map-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 60px 0;
+            position: relative;
+        }
+
+        .map-container {
+            width: 90%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .map-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .map-header h2 {
+            font-size: 2.5rem;
+            color: #333;
+            margin-bottom: 10px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .map-header h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, #ff6a00, #ff8c00);
+            border-radius: 2px;
+        }
+
+        .map-address {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin: 20px auto 30px;
+            max-width: 700px;
+            border-left: 5px solid #ff6a00;
+        }
+
+        .map-address h3 {
+            color: #ff6a00;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .map-address p {
+            color: #555;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .map-address .pincode {
+            display: inline-block;
+            background: #ff6a00;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        .map-wrapper {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            border: 5px solid #fff;
+        }
+
+        .map-wrapper iframe {
+            width: 100%;
+            height: 450px;
+            border: none;
+            filter: grayscale(0.2);
+            transition: filter 0.3s ease;
+        }
+
+        .map-wrapper:hover iframe {
+            filter: grayscale(0);
+        }
+
+        .map-info-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .info-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            border-color: #ff6a00;
+            box-shadow: 0 15px 40px rgba(255,106,0,0.2);
+        }
+
+        .info-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .info-card h4 {
+            color: #ff6a00;
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+
+        .info-card p {
+            color: #666;
+            font-size: 0.95rem;
+            margin: 0;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background: linear-gradient(135deg, #222, #444);
+            color: white;
+            padding: 40px 20px 20px;
+            font-size: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #ff6a00, transparent);
+            animation: footerLine 3s ease-in-out infinite;
+        }
+
+        @keyframes footerLine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .footer-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        footer h4 {
+            margin-bottom: 15px;
+            color: #ff6a00;
+            font-size: 16px;
+            transition: transform 0.3s ease;
+        }
+
+        footer h4:hover {
+            transform: translateX(5px);
+        }
+
+        footer a {
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-block;
+            position: relative;
+        }
+
+        footer a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #ff6a00;
+            transition: width 0.3s ease;
+        }
+
+        footer a:hover {
+            color: #ff6a00;
+            transform: translateX(5px);
+        }
+
+        footer a:hover::after {
+            width: 100%;
+        }
+
+        .copyright {
+            text-align: center;
+            font-size: 13px;
+            opacity: 0.85;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+       
+
+     
+       
+
+        /* ===== SCROLL PROGRESS BAR ===== */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 4px;
+            background: linear-gradient(90deg, #ff6a00, #ff8c00);
+            z-index: 100001;
+            transition: width 0.1s ease;
+        }
+
+        /* ===== BACK TO TOP BUTTON ===== */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #ff6a00, #ff8c00);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 9999;
+            box-shadow: 0 5px 20px rgba(255, 106, 0, 0.4);
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 10px 30px rgba(255, 106, 0, 0.6);
+        }
+
+        /* ===== MOBILE RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            .welcome-text { font-size: 2.5rem; }
+            .footer-inner { grid-template-columns: repeat(2, 1fr); }
+            .map-info-cards { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .nav { padding: 12px 20px; }
+            .nav.scrolled { padding: 8px 20px; }
+            .menu {
+                display: none;
+                flex-direction: column;
+                width: 100%;
+                background: white;
+                position: absolute;
+                top: 60px;
+                left: 0;
+                padding: 10px 0;
+                box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+            }
+            .menu a {
+                padding: 12px 20px;
+                border-bottom: 1px solid #eee;
+                width: 100%;
+            }
+            .menu.show { display: flex; }
+            .menu-btn { display: block; }
+            .video-section { height: 60vh; margin-top: 60px; }
+            .welcome-text { font-size: 1.8rem; padding: 15px 25px; }
+            .main { grid-template-columns: 1fr; gap: 20px; }
+            .img-card:nth-child(1) { grid-row: 1; }
+            .text:nth-child(2) { grid-row: 2; }
+            .text:nth-child(3) { grid-row: 4; }
+            .img-card:nth-child(4) { grid-row: 3; }
+            .img-card:nth-child(5) { grid-row: 5; }
+            .text:nth-child(6) { grid-row: 6; }
+            .text { padding: 20px; }
+            .simple-card { min-height: 200px; }
+            .footer-inner { grid-template-columns: 1fr; gap: 25px; text-align: left; }
+            .loader-logo { font-size: 2rem; }
+            .map-header h2 { font-size: 1.8rem; }
+            .map-wrapper iframe { height: 350px; }
+            .map-info-cards { grid-template-columns: 1fr; }
+            .map-address { padding: 15px 20px; }
+            .map-address p { font-size: 1rem; }
+        }
+
+        @media (max-width: 480px) {
+            .welcome-text { font-size: 1.3rem; padding: 10px 20px; }
+            .logo { font-size: 18px; }
+            .text h3 { font-size: 18px; }
+            .text p, .text li { font-size: 14px; }
+            .main { width: 95%; gap: 15px; }
+            .slider-img { height: 250px; }
+            .back-to-top { width: 40px; height: 40px; font-size: 16px; }
+            .map-wrapper iframe { height: 300px; }
+        }
+    </style>
+>
+</head>
+
+<body>
+    
+
+    <!-- SCROLL PROGRESS -->
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    
+
+    <!-- BACK TO TOP -->
+    <div class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</div>
+
+    <!-- NAVBAR -->
+    <div class="nav" id="navbar">
+        <div class="logo"><span>HOTEL</span> DWARKESH</div>
+        <div class="menu" id="menu">
+            <a href="home.html">Home</a>
+            <a href="menu.html">Menu</a>
+            <a href="gallary.html">Gallery</a>
+            <a href="room buking page.html">Room Book</a>
+            <a href="contact.html">Contact</a>
+            <a href="about.html">About</a>
+        </div>
+        <div class="menu-btn" onclick="toggleMenu()">☰</div>
+    </div>
+
+    <!-- VIDEO SECTION -->
+    <div class="video-section" id="home">
+        <video autoplay muted loop playsinline id="parallaxVideo">
+            <source src="vidio.mp4" type="video/mp4">
+        </video>
+        <div class="video-overlay">
+            <div class="welcome-text" id="kineticText">
+                <p>"WELCOME TO HOTEL DWARKESH"</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDER -->
+    <div id="hotelSlider" class="carousel slide carousel-fade" data-bs-ride="carousel" data-aos="fade-up">
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#hotelSlider" data-bs-slide-to="0" class="active"></button>
+            <button type="button" data-bs-target="#hotelSlider" data-bs-slide-to="1"></button>
+            <button type="button" data-bs-target="#hotelSlider" data-bs-slide-to="2"></button>
+        </div>
+
+      
+
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <img src="room.jpeg" class="d-block w-100 slider-img">
+                <div class="carousel-caption">
+                    <h2>Luxury Rooms</h2>
+                    <p>Experience comfort like never before</p>
+                </div>
+            </div>
+
+            <div class="carousel-item">
+                <img src="WhatsApp Image 2026-01-31 at 3.39.29 PM.jpeg" class="d-block w-100 slider-img">
+                <div class="carousel-caption">
+                    <h2>Delicious Food</h2>
+                    <p>Enjoy tasty and hygienic meals</p>
+                </div>
+            </div>
+
+            <div class="carousel-item">
+                <img src="food.jpg" class="d-block w-100 slider-img">
+                <div class="carousel-caption">
+                    <h2>Best Service</h2>
+                    <p>We serve you like family</p>
+                </div>
+            </div>
+        </div>
+
+        <button class="carousel-control-prev" type="button" data-bs-target="#hotelSlider" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+
+        <button class="carousel-control-next" type="button" data-bs-target="#hotelSlider" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
+
+    <!-- WHITE SECTION -->
+    <div class="white-section" id="about">
+        <div class="main">
+            <div class="img-card" data-aos="fade-right" data-aos-delay="100">
+                <img src="WhatsApp Image 2026-01-31 at 3.39.29 PM (1).jpeg" alt="Hotel Image" class="simple-card" loading="lazy">
+            </div>
+
+            <div class="text" data-aos="fade-left" data-aos-delay="200">
+                <h3>* About Our Hotel</h3>
+                <p>"A warm welcome to our hotel. Our hotel is a perfect blend of cleanliness, comfort, and excellent service. We continuously strive to ensure that every guest feels at home."</p>
+            </div>
+
+            <div class="text" data-aos="fade-right" data-aos-delay="300">
+                <h3>⭐ Why Choose Us</h3>
+                <ul>
+                    <li>Clean and peaceful environment</li>
+                    <li>Quality and delicious food</li>
+                    <li>Quick and courteous service</li>
+                    <li>Family-friendly facilities</li>
+                    <li>Excellent amenities at affordable prices</li>
+                </ul>
+            </div>
+
+            <div class="img-card" data-aos="fade-left" data-aos-delay="400">
+                <img src="WhatsApp Image 2026-01-31 at 3.39.29 PM.jpeg" alt="Restaurant" class="simple-card" loading="lazy">
+            </div>
+
+            <div class="img-card" data-aos="fade-right" data-aos-delay="500">
+                <img src="WhatsApp Image 2026-01-31 at 3.39.28 PM.jpeg" alt="Staff" class="simple-card" loading="lazy">
+            </div>
+
+            <div class="text" data-aos="fade-left" data-aos-delay="600">
+                <h3>🍽️ Table Reservation</h3>
+                <p>"At our hotel, you can easily make table reservations. Advance booking is available for family dining, parties, and special occasions."</p>
+            </div>
+        </div>
+    </div>
+    <!-- MAP BUTTON -->
+    <div class="map-btn" onclick="scrollToMap()">
+        <i class="fas fa-map-marker-alt"></i>
+    </div>
+    
+    <!-- CALL BUTTON -->
+    <a href="tel:+916353848203" class="call-btn">
+        <i class="fas fa-phone"></i>
+    </a>
+    <!-- whatsapp -->
+<a href="https://wa.me/916353848203" class="call-btn" style="bottom:210px; background:#25D366;">
+    <i class="fab fa-whatsapp"></i>
+</a>
+    <!-- MAP SECTION - UPDATED WITH EXACT VRUNDAVAN CIRCLE ADDRESS -->
+    <div class="map-section" id="location" data-aos="fade-up">
+        <div class="map-container">
+            <div class="map-header">
+                <h2>📍 Find Us</h2>
+            </div>
+
+            <!-- EXACT ADDRESS CARD -->
+            <div class="map-address" data-aos="zoom-in" data-aos-delay="100">
+                <h3>🏨 Hotel Dwarkesh</h3>
+                <p>
+                    <strong>Chandra Pushpa Shopping Centre</strong><br>
+                    Shop No - 42, Vrundavan Circle<br>
+                    Near Gayatri Petrol Pump, Ambaji Highway<br>
+                    Kheralu, Mahesana, Gujarat
+                </p>
+                <span class="pincode">📮 PIN: 384325</span>
+            </div>
+
+            <div class="map-wrapper">
+                <iframe 
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3651.1234567890123!2d72.618950!3d23.885292!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x395c8f0f0f0f0f0f%3A0x0!2sVrundavan%20Circle%2C%20Kheralu%2C%20Gujarat!5e0!3m2!1sen!2sin!4v1234567890123!5m2!1sen!2sin"
+                    allowfullscreen="" 
+                    loading="lazy" 
+                    referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+            </div>
+
+            <div class="map-info-cards">
+                <div class="info-card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="info-icon">📍</div>
+                    <h4>Landmark</h4>
+                    <p>Near Gayatri Petrol Pump<br>Vrundavan Circle, Kheralu</p>
+                </div>
+                <div class="info-card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="info-icon">📞</div>
+                    <h4>Contact</h4>
+                    <p>+91 6353848203<br>hoteldwarkesh08@gmail.com</p>
+                </div>
+                <div class="info-card" data-aos="fade-up" data-aos-delay="300">
+                    <div class="info-icon">🕐</div>
+                    <h4>Open Hours</h4>
+                    <p>24 Hours Open<br>7 Days a Week</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer id="contact">
+        <div class="footer-inner">
+            <div data-aos="fade-up" data-aos-delay="100">
+                <h4>Contact Info</h4>
+                Mobile: +91 6353848203(soham prajapati)<br>
+                Mobile: +91 9429720729(kishan purohit)<br>
+                Email: hoteldwarkesh08@gmail.com
+            </div>
+            <div data-aos="fade-up" data-aos-delay="200">
+                <h4>Quick Links</h4>
+                <div><a href="home.html">Home</a></div>
+                <div><a href="menu.html">Menu</a></div>
+                <div><a href="gallary.html">Gallery</a></div>
+                <div><a href="room buking page.html">Room Book</a></div>
+                <div><a href="contact.html">Contact</a></div>
+                <div><a href="about.html">About</a></div>
+            </div>
+            <div data-aos="fade-up" data-aos-delay="300">
+                <h4>Social Media</h4>
+                <div><a href="https://www.instagram.com/your_username/" target="_blank">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png" width="35" style="margin:10px;">
+                </a>
+                </div>
+                <div><a href="https://www.facebook.com/your_username/" target="_blank">
+                    <img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" width="35" style="margin:10px;">
+                </a></div>
+                <div><a href="https://twitter.com/your_username/" target="_blank">
+                    <img src="https://cdn-icons-png.flaticon.com/512/733/733579.png" width="35" style="margin:10px;">
+                </a></div>
+            </div>
+            <div data-aos="fade-up" data-aos-delay="400">
+                <h4>Owner Name</h4>
+                <div>Soham Prajapati</div>
+                <div>Kishan Rajpurohit</div>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 Hotel Dwarkesh. All Rights Reserved.
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            easing: 'ease-out-cubic',
+            once: true,
+            offset: 100
+        });
+
+       
+        // ===== SCROLL PROGRESS =====
+        window.addEventListener('scroll', function() {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('scrollProgress').style.width = scrolled + '%';
+
+            const navbar = document.getElementById('navbar');
+            if (winScroll > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+
+            const backToTop = document.getElementById('backToTop');
+            if (winScroll > 300) {
+                backToTop.classList.add('visible');
+            } else {
+                backToTop.classList.remove('visible');
+            }
+        });
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ===== PARALLAX VIDEO =====
+        window.addEventListener('scroll', function() {
+            const video = document.getElementById('parallaxVideo');
+            const scrolled = window.pageYOffset;
+            video.style.transform = `translateY(${scrolled * 0.3}px)`;
+        });
+
+       
+
+        // ===== MOBILE MENU =====
+        function toggleMenu() {
+            document.getElementById("menu").classList.toggle("show");
+        }
+
+        document.addEventListener('click', function(event) {
+            const menu = document.getElementById('menu');
+            const menuBtn = document.querySelector('.menu-btn');
+            if (!menu.contains(event.target) && !menuBtn.contains(event.target)) {
+                menu.classList.remove("show");
+            }
+        });
+
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768) {
+                document.getElementById('menu').classList.remove("show");
+            }
+        });
+
+        function scrollToMap() {
+    document.getElementById("location").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+function scrollToMap() {
+    document.getElementById("location").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+        
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html> 

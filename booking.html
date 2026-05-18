@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hotel Dwarkesh - Book Your Order</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(135deg, #2f4f4f 0%, #1a3333 100%);
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+}
+
+/* ===== SCROLL PROGRESS BAR ===== */
+.scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0%;
+    height: 4px;
+    background: linear-gradient(90deg, #ff6a00, #ff8c00);
+    z-index: 100001;
+    transition: width 0.1s ease;
+}
+
+/* ===== BACK TO TOP BUTTON ===== */
+.back-to-top {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #ff6a00, #ff8c00);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    z-index: 9999;
+    box-shadow: 0 5px 20px rgba(255, 106, 0, 0.4);
+}
+
+.back-to-top.visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.back-to-top:hover {
+    transform: translateY(-5px) scale(1.1);
+    box-shadow: 0 10px 30px rgba(255, 106, 0, 0.6);
+}
+
+/* ===== NAVBAR ===== */
+.nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 40px;
+    background: rgba(255, 255, 255, 0.95);
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1000;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+}
+
+.nav.scrolled {
+    padding: 8px 40px;
+    background: rgba(255, 255, 255, 0.98);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+    color: #333;
+    transition: transform 0.3s ease;
+    cursor: pointer;
+}
+
+.logo:hover {
+    transform: scale(1.05);
+}
+
+.logo span {
+    color: #ff6a00;
+    display: inline-block;
+    animation: logoBounce 2s ease-in-out infinite;
+}
+
+@keyframes logoBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+}
+
+.menu {
+    display: flex;
+    gap: 15px;
+}
+
+.menu a {
+    text-decoration: none;
+    color: #333;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 25px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.menu a::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,106,0,0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+.menu a:hover::before {
+    left: 100%;
+}
+
+.menu a:hover {
+    color: #ff6a00;
+    background: rgba(255, 106, 0, 0.1);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 106, 0, 0.3);
+}
+
+.menu-btn {
+    display: none;
+    font-size: 26px;
+    cursor: pointer;
+    color: #333;
+}
+
+.menu-btn:hover {
+    color: #ff6a00;
+}
+
+/* ===== BOOKING SECTION ===== */
+.booking-section {
+    padding: 120px 20px 50px;
+    min-height: 100vh;
+}
+
+.booking-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.booking-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.booking-header h2 {
+    font-size: 2.5rem;
+    color: white;
+    text-shadow: 2px 2px 10px rgba(0,0,0,0.8);
+    margin-bottom: 10px;
+}
+
+.booking-header p {
+    color: rgba(255,255,255,0.8);
+    font-size: 1.1rem;
+}
+
+/* ===== BOOKING FORM ===== */
+.booking-form-container {
+    background: rgba(255,255,255,0.98);
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    border: 3px solid #ff6a00;
+}
+
+.booking-form-container h3 {
+    color: #ff6a00;
+    margin-bottom: 30px;
+    text-align: center;
+    font-size: 1.8rem;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #333;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    outline: none;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+    background: white;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: #ff6a00;
+    box-shadow: 0 0 15px rgba(255,106,0,0.3);
+}
+
+.form-group input:disabled {
+    background: #f5f5f5;
+    cursor: not-allowed;
+}
+
+/* ===== VALIDATION STYLES ===== */
+.error-message {
+    color: #ff4757;
+    font-size: 0.85rem;
+    margin-top: 5px;
+    display: none;
+    padding-left: 5px;
+}
+
+.error-message.show {
+    display: block;
+    animation: shake 0.5s ease;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+.input-error {
+    border-color: #ff4757 !important;
+    background-color: #fff5f5 !important;
+}
+
+.input-success {
+    border-color: #2ed573 !important;
+    background-color: #f0fff4 !important;
+}
+
+/* ===== OTP SECTION ===== */
+.otp-section {
+    background: linear-gradient(135deg, #fff8f3, #ffe8d6);
+    border: 2px solid #ff6a00;
+    border-radius: 15px;
+    padding: 25px;
+    margin: 20px 0;
+    display: none;
+}
+
+.otp-section.active {
+    display: block;
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.otp-input-group {
+    display: flex;
+    gap: 12px;
+    margin: 15px 0;
+    justify-content: center;
+}
+
+.otp-input {
+    width: 55px !important;
+    height: 55px;
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    border: 2px solid #ddd !important;
+    border-radius: 12px;
+    margin-bottom: 0 !important;
+}
+
+.otp-input:focus {
+    border-color: #ff6a00 !important;
+    transform: scale(1.1);
+}
+
+.otp-timer {
+    color: #666;
+    font-size: 0.9rem;
+    margin-top: 10px;
+    text-align: center;
+}
+
+.otp-timer.expired {
+    color: #ff4757;
+}
+
+.resend-otp {
+    color: #ff6a00;
+    cursor: pointer;
+    font-weight: 600;
+    text-decoration: underline;
+    display: none;
+    text-align: center;
+}
+
+.resend-otp.show {
+    display: block;
+}
+
+.mobile-verified {
+    color: #2ed573;
+    font-size: 0.9rem;
+    display: none;
+    align-items: center;
+    gap: 5px;
+    margin-top: 5px;
+}
+
+.mobile-verified.show {
+    display: flex;
+}
+
+/* ===== BUTTONS ===== */
+.btn {
+    padding: 14px 30px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #ff6a00, #ff8c00);
+    color: white;
+    width: 100%;
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(255, 106, 0, 0.4);
+}
+
+.btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, #3742fa, #2f32e0);
+    color: white;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.btn-secondary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(55, 66, 250, 0.4);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #2ed573, #26d063);
+    color: white;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.btn-success:hover {
+    background: linear-gradient(135deg, #26d063, #20b856);
+}
+
+/* ===== TOTAL DISPLAY ===== */
+.total-display {
+    background: linear-gradient(135deg, #fff8f3, #ffe8d6);
+    border: 2px solid #ff6a00;
+    border-radius: 15px;
+    padding: 20px;
+    margin: 25px 0;
+    text-align: center;
+}
+
+.total-display .label {
+    color: #666;
+    font-size: 0.95rem;
+    margin-bottom: 5px;
+}
+
+.total-display .amount {
+    font-size: 2.5rem;
+    color: #ff6a00;
+    font-weight: bold;
+}
+
+/* ===== PAYMENT SECTION ===== */
+.payment-section {
+    display: none;
+    margin-top: 30px;
+    padding-top: 30px;
+    border-top: 2px dashed #ddd;
+}
+
+.payment-section.active {
+    display: block;
+    animation: slideDown 0.5s ease;
+}
+
+.payment-section h3 {
+    color: #ff6a00;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+/* ===== QR CODE SECTION ===== */
+.qr-section {
+    margin: 20px 0;
+    padding: 25px;
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    border-radius: 15px;
+    border: 2px dashed #ff6a00;
+}
+
+.qr-code-container {
+    width: 220px;
+    height: 220px;
+    margin: 0 auto 15px;
+    background: white;
+    padding: 15px;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    position: relative;
+    overflow: hidden;
+}
+
+.qr-code-container::before {
+    content: 'SCAN TO PAY';
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.7rem;
+    font-weight: bold;
+    color: #ff6a00;
+    background: white;
+    padding: 2px 10px;
+    border-radius: 10px;
+}
+
+.qr-code-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 10px;
+}
+
+.upi-id-box {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px;
+    border-radius: 12px;
+    margin: 15px 0;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.upi-id-box:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+}
+
+.upi-id-box::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.5s ease;
+}
+
+.upi-id-box:hover::before {
+    left: 100%;
+}
+
+.upi-id-label {
+    font-size: 0.85rem;
+    opacity: 0.9;
+    margin-bottom: 5px;
+}
+
+.upi-id-text {
+    font-size: 1.3rem;
+    font-weight: bold;
+    font-family: monospace;
+    letter-spacing: 1px;
+}
+
+.upi-id-copy {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255,255,255,0.2);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    transition: all 0.3s ease;
+}
+
+.upi-id-box:hover .upi-id-copy {
+    background: rgba(255,255,255,0.3);
+}
+
+.upi-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.upi-action-btn {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 0.9rem;
+}
+
+.upi-pay-btn {
+    background: linear-gradient(135deg, #00b894, #00a885);
+    color: white;
+}
+
+.upi-pay-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 184, 148, 0.4);
+}
+
+.upi-copy-btn {
+    background: linear-gradient(135deg, #74b9ff, #0984e3);
+    color: white;
+}
+
+.upi-copy-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(116, 185, 255, 0.4);
+}
+
+.upi-instructions {
+    font-size: 0.9rem;
+    color: #666;
+    margin-top: 15px;
+    line-height: 1.6;
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    border-left: 4px solid #ff6a00;
+}
+
+/* ===== PAYMENT TIMER ===== */
+.payment-timer-section {
+    background: linear-gradient(135deg, #ff6a00, #ff8c00);
+    color: white;
+    padding: 15px;
+    border-radius: 12px;
+    margin: 15px 0;
+    text-align: center;
+}
+
+.payment-timer-text {
+    font-size: 0.9rem;
+    margin-bottom: 5px;
+    opacity: 0.9;
+}
+
+.payment-timer-count {
+    font-size: 2rem;
+    font-weight: bold;
+    font-family: monospace;
+}
+
+/* ===== PAYMENT STATUS ===== */
+.payment-status-box {
+    margin: 20px 0;
+    padding: 20px;
+    border-radius: 15px;
+    display: none;
+}
+
+.payment-status-box.show {
+    display: block;
+    animation: slideDown 0.3s ease;
+}
+
+.payment-status-box.pending {
+    background: #fff3cd;
+    border: 2px solid #ffc107;
+    color: #856404;
+}
+
+.payment-status-box.success {
+    background: #d4edda;
+    border: 2px solid #28a745;
+    color: #155724;
+}
+
+.payment-status-box.failed {
+    background: #f8d7da;
+    border: 2px solid #dc3545;
+    color: #721c24;
+}
+
+.payment-cancelled {
+    display: none;
+    background: #f8d7da;
+    border: 2px solid #dc3545;
+    color: #721c24;
+    padding: 20px;
+    border-radius: 15px;
+    margin: 20px 0;
+    text-align: center;
+}
+
+.payment-cancelled.show {
+    display: block;
+    animation: shake 0.5s ease;
+}
+
+/* ===== SUCCESS MESSAGE ===== */
+.success-message {
+    color: #2ed573;
+    display: none;
+    text-align: center;
+    margin-top: 20px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    animation: successPop 0.5s ease;
+}
+
+@keyframes successPop {
+    0% { transform: scale(0); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+.success-message button {
+    background: linear-gradient(90deg, #ff6a00, #ff8c00);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    margin-top: 15px;
+}
+
+.success-message button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(255,140,0,0.6);
+}
+
+/* ===== FOOTER ===== */
+footer {
+    background: linear-gradient(135deg, #222, #444);
+    color: white;
+    padding: 40px 20px 20px;
+    font-size: 14px;
+    position: relative;
+    overflow: hidden;
+}
+
+footer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #ff6a00, transparent);
+    animation: footerLine 3s ease-in-out infinite;
+}
+
+@keyframes footerLine {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+.footer-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 30px;
+    margin-bottom: 50px;
+}
+
+footer h4 {
+    margin-bottom: 15px;
+    color: #ff6a00;
+    font-size: 16px;
+    transition: transform 0.3s ease;
+}
+
+footer h4:hover {
+    transform: translateX(5px);
+}
+
+footer a {
+    color: white;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: inline-block;
+    position: relative;
+}
+
+footer a::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: #ff6a00;
+    transition: width 0.3s ease;
+}
+
+footer a:hover {
+    color: #ff6a00;
+    transform: translateX(5px);
+}
+
+footer a:hover::after {
+    width: 100%;
+}
+
+.copyright {
+    text-align: center;
+    font-size: 13px;
+    opacity: 0.85;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+/* ===== MOBILE RESPONSIVE ===== */
+@media (max-width: 1024px) {
+    .footer-inner {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .nav {
+        padding: 12px 20px;
+    }
+
+    .menu {
+        display: none;
+        flex-direction: column;
+        width: 100%;
+        background: rgba(255,255,255,0.98);
+        position: absolute;
+        top: 60px;
+        left: 0;
+        padding: 10px 0;
+        box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        backdrop-filter: blur(10px);
+    }
+
+    .menu.show {
+        display: flex;
+    }
+
+    .menu a {
+        padding: 12px 20px;
+        border-bottom: 1px solid #eee;
+        width: 100%;
+        text-align: center;
+    }
+
+    .menu-btn {
+        display: block;
+    }
+
+    .booking-section {
+        padding: 100px 15px 40px;
+    }
+
+    .booking-header h2 {
+        font-size: 1.8rem;
+    }
+
+    .booking-form-container {
+        padding: 25px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .footer-inner {
+        grid-template-columns: 1fr;
+        gap: 25px;
+        text-align: left;
+    }
+
+    .qr-code-container {
+        width: 180px;
+        height: 180px;
+    }
+
+    .otp-input {
+        width: 45px !important;
+        height: 45px;
+        font-size: 1.2rem;
+    }
+
+    .upi-id-text {
+        font-size: 1.1rem;
+    }
+
+    .upi-actions {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 480px) {
+    .booking-header h2 {
+        font-size: 1.5rem;
+    }
+
+    .logo {
+        font-size: 18px;
+    }
+
+    .back-to-top {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+        bottom: 20px;
+        right: 20px;
+    }
+
+    .total-display .amount {
+        font-size: 2rem;
+    }
+}
+</style>
+
+</head>
+<body>
+
+<!-- SCROLL PROGRESS -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- BACK TO TOP -->
+<div class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</div>
+
+<!-- NAVBAR -->
+<div class="nav" id="navbar">
+    <div class="logo" onclick="window.location.href='home.html'"><span>HOTEL</span> DWARKESH</div>
+    <div class="menu" id="menu">
+        <a href="home.html">Home</a>
+        <a href="menu.html">Menu</a>
+        <a href="gallary.html">Gallery</a>
+        <a href="room buking page.html">Room Book</a>
+        <a href="contact.html">Contact</a>
+        <a href="about.html">About</a>
+    </div>
+    <div class="menu-btn" onclick="toggleMenu()">☰</div>
+</div>
+
+<!-- BOOKING SECTION -->
+<section class="booking-section">
+    <div class="booking-container">
+        <div class="booking-header">
+            <h2>🍽️ Book Your Order</h2>
+            <p>Fill in your details to place your order</p>
+        </div>
+
+        <div class="booking-form-container">
+            <h3>Order Details</h3>
+            
+            <form id="dishBookingForm" novalidate>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Name *</label>
+                        <input type="text" id="guestName" placeholder="Enter your full name" required minlength="3" maxlength="50">
+                        <div class="error-message" id="nameError">⚠️ Please enter a valid name (minimum 3 characters)</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Mobile Number *</label>
+                        <input type="tel" id="mobile" placeholder="Enter 10 digit mobile number" required maxlength="10" pattern="[0-9]{10}">
+                        <div class="error-message" id="mobileError">⚠️ Please enter a valid 10 digit mobile number</div>
+                        
+                        <!-- OTP Section -->
+                        <div class="mobile-verified" id="mobileVerified">
+                            ✅ Mobile number verified
+                        </div>
+                        
+                        <button type="button" class="btn btn-secondary" id="sendOtpBtn" onclick="sendOTP()">
+                            📱 Send OTP
+                        </button>
+
+                        <div class="otp-section" id="otpSection">
+                            <label style="text-align: center; margin-bottom: 10px; display: block;">Enter OTP sent to your mobile</label>
+                            <div class="otp-input-group">
+                                <input type="text" class="otp-input" maxlength="1" id="otp1" oninput="moveToNext(this, 'otp2')" onkeydown="moveToPrev(event, 'otp1')">
+                                <input type="text" class="otp-input" maxlength="1" id="otp2" oninput="moveToNext(this, 'otp3')" onkeydown="moveToPrev(event, 'otp2')">
+                                <input type="text" class="otp-input" maxlength="1" id="otp3" oninput="moveToNext(this, 'otp4')" onkeydown="moveToPrev(event, 'otp3')">
+                                <input type="text" class="otp-input" maxlength="1" id="otp4" oninput="moveToNext(this, 'otp5')" onkeydown="moveToPrev(event, 'otp4')">
+                                <input type="text" class="otp-input" maxlength="1" id="otp5" oninput="moveToNext(this, 'otp6')" onkeydown="moveToPrev(event, 'otp5')">
+                                <input type="text" class="otp-input" maxlength="1" id="otp6" onkeydown="moveToPrev(event, 'otp6')">
+                            </div>
+                            <div class="error-message" id="otpError" style="text-align: center;">⚠️ Invalid OTP. Please try again.</div>
+                            
+                            <div class="otp-timer" id="otpTimer">Resend OTP in <span id="timer">60</span> seconds</div>
+                            <span class="resend-otp" id="resendOtp" onclick="resendOTP()">Resend OTP</span>
+                            
+                            <button type="button" class="btn btn-success" onclick="verifyOTP()">
+                                ✅ Verify OTP
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email (Optional)</label>
+                        <input type="email" id="email" placeholder="Enter your email">
+                        <div class="error-message" id="emailError">⚠️ Please enter a valid email address</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Dish *</label>
+                        <select id="dish" onchange="changeDish()" required>
+                            <option value="">-- Select Dish --</option>
+                            <option value="Gujarati Thali">Gujarati Thali</option>
+                            <option value="Punjabi Thali">Punjabi Thali</option>
+                            <option value="Rajasthani Thali">Rajasthani Thali</option>
+                            <option value="South Indian Thali">South Indian Thali</option>
+                            <option value="Paneer Dish">Paneer Dish</option>
+                            <option value="Shahi Paneer">Shahi Paneer</option>
+                            <option value="Tandoori Roti">Tandoori Roti</option>
+                            <option value="Missi Roti">Missi Roti</option>
+                            <option value="Chaas">Chaas</option>
+                            <option value="Masala Chaas">Masala Chaas</option>
+                        </select>
+                        <div class="error-message" id="dishError">⚠️ Please select a dish</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Price (₹)</label>
+                        <input type="number" id="price" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Quantity *</label>
+                        <input type="number" id="qty" value="1" min="1" max="50" oninput="calculate()" required>
+                        <div class="error-message" id="qtyError">⚠️ Quantity must be between 1 and 50</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Order Type *</label>
+                        <select id="orderType" required>
+                            <option value="">-- Select Order Type --</option>
+                            <option value="dine-in">Dine-in</option>
+                            <option value="takeaway">Takeaway</option>
+                            <option value="delivery">Home Delivery</option>
+                        </select>
+                        <div class="error-message" id="orderTypeError">⚠️ Please select order type</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Table Number (for Dine-in)</label>
+                        <input type="number" id="tableNumber" placeholder="Enter table number (if dine-in)" min="1" max="50">
+                        <div class="error-message" id="tableError">⚠️ Please enter a valid table number (1-50)</div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Delivery Address (for Delivery)</label>
+                        <input type="text" id="deliveryAddress" placeholder="Enter delivery address" maxlength="200">
+                        <div class="error-message" id="addressError">⚠️ Please enter delivery address (minimum 10 characters)</div>
+                    </div>
+                </div>
+
+                <div class="total-display">
+                    <div class="label">Total Amount</div>
+                    <div class="amount">₹<span id="total">0</span></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="submitBtn" disabled style="opacity: 0.5;">
+                    🔒 Verify Mobile First
+                </button>
+            </form>
+
+            <!-- PAYMENT SECTION -->
+            <div class="payment-section" id="paymentSection">
+                <h3>💳 Complete Your Payment</h3>
+                
+                <div class="total-display" style="margin-bottom: 20px;">
+                    <div class="label">Amount to Pay</div>
+                    <div class="amount">₹<span id="paymentAmount">0</span></div>
+                </div>
+
+                <div style="color: #666; margin-bottom: 20px; font-size: 0.9rem; text-align: center;">
+                    Pay within <strong>5 minutes</strong> to confirm your order
+                </div>
+
+                <!-- Payment Timer -->
+                <div class="payment-timer-section" id="paymentTimerSection">
+                    <div class="payment-timer-text">⏱️ Time Remaining</div>
+                    <div class="payment-timer-count" id="paymentTimer">05:00</div>
+                </div>
+
+                <!-- UPI Payment Section -->
+                <div class="qr-section">
+                    <h4 style="color: #ff6a00; margin-bottom: 15px; text-align: center;">📱 Scan QR Code to Pay</h4>
+                    
+                    <!-- QR Code Image -->
+                    <div class="qr-code-container">
+                        <img src="upi qr.jpeg" alt="Scan to Pay - Hotel Dwarkesh UPI QR Code" id="upiQRImage">
+                    </div>
+
+                    <!-- UPI ID Box -->
+                    <div class="upi-id-box" onclick="copyUPIId()">
+                        <div class="upi-id-label">UPI ID (Click to Copy)</div>
+                        <div class="upi-id-text" id="upiIdText">63538448203@fam</div>
+                        <div class="upi-id-copy">📋 Copy</div>
+                    </div>
+
+                    <!-- UPI Actions -->
+                    <div class="upi-actions">
+                        <button class="upi-action-btn upi-pay-btn" onclick="openUPIApp()">
+                            📲 Pay via GPay/PhonePe
+                        </button>
+                        <button class="upi-action-btn upi-copy-btn" onclick="copyUPIId()">
+                            📋 Copy UPI ID
+                        </button>
+                    </div>
+
+                    <div class="upi-instructions">
+                        <strong>How to Pay:</strong><br>
+                        1. Click <strong>"Pay via GPay/PhonePe"</strong> button above<br>
+                        2. OR Scan the QR code with any UPI app<br>
+                        3. OR Copy UPI ID and pay manually<br>
+                        4. Amount <strong>₹<span id="upiInstructionAmount">0</span></strong> will be auto-filled<br>
+                        5. Complete payment and click <strong>"Payment Successful"</strong> below
+                    </div>
+                </div>
+
+                <!-- Payment Status -->
+                <div class="payment-status-box pending" id="paymentStatusBox">
+                    <div style="font-size: 1.1rem; margin-bottom: 10px;">⏳ Waiting for Payment</div>
+                    <div style="font-size: 0.9rem;">Please complete the payment to confirm your order</div>
+                </div>
+
+                <!-- Payment Cancelled -->
+                <div class="payment-cancelled" id="paymentCancelled">
+                    <div style="font-size: 1.3rem; margin-bottom: 10px;">❌ Payment Cancelled</div>
+                    <div style="font-size: 0.95rem; margin-bottom: 15px;">
+                        Your order has been cancelled due to non-payment.<br>
+                        Please try again.
+                    </div>
+                    <button class="btn btn-primary" onclick="retryPayment()" style="max-width: 200px;">
+                        🔄 Try Again
+                    </button>
+                </div>
+
+                <!-- Action Buttons -->
+                <div id="paymentActionButtons" style="margin-top: 20px;">
+                    <button class="btn btn-success" id="paymentSuccessBtn" onclick="verifyPaymentSuccess()" style="margin-bottom: 10px;">
+                        ✅ Payment Successful
+                    </button>
+                    
+                    <button class="btn" id="paymentFailedBtn" onclick="paymentFailed()" style="background: linear-gradient(135deg, #ff4757, #ff3838); color: white;">
+                        ❌ Payment Failed / Cancelled
+                    </button>
+                </div>
+
+                <!-- Success Message -->
+                <div class="success-message" id="paymentSuccess">
+                    ✅ Order Confirmed!<br>
+                    <small>Your payment has been received.</small><br>
+                    <div id="orderIdDisplay" style="margin: 10px 0; font-size: 0.9rem; color: #666;"></div>
+                    <button onclick="downloadBill()" class="btn btn-primary" style="max-width: 250px;">📄 Download Bill</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="contact">
+    <div class="footer-inner">
+        <div>
+            <h4>Contact Info</h4><br>
+            Mobile: +91 6353848203(soham prajapati)<br>
+            Mobile: +91 9429720729(kishan purohit)<br>
+            Email: hoteldwarkesh08@gmail.com
+        </div>
+        <div>
+            <h4>Quick Links</h4>
+            <div><a href="home.html">Home</a></div>
+            <div><a href="menu.html">Menu</a></div>
+            <div><a href="gallary.html">Gallery</a></div>
+            <div><a href="room buking page.html">Room Book</a></div>
+            <div><a href="contact.html">Contact</a></div>
+            <div><a href="about.html">About</a></div>
+        </div>
+        <div>
+            <h4>Social Media</h4>
+            <div><a href="https://www.instagram.com/your_username/" target="_blank">
+                <img src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png" width="35" style="margin:10px;">
+            </a>
+            </div>
+            <div><a href="https://www.facebook.com/your_username/" target="_blank">
+                <img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" width="35" style="margin:10px;">
+            </a></div>
+            <div><a href="https://twitter.com/your_username/" target="_blank">
+                <img src="https://cdn-icons-png.flaticon.com/512/733/733579.png" width="35" style="margin:10px;">
+            </a></div>
+        </div>
+        <div>
+            <h4>Owner Name</h4>
+            <div>Soham Prajapati</div>
+            <div>Kishan Rajpurohit</div>
+        </div>
+    </div>
+    <div class="copyright">
+        © 2026 Hotel Dwarkesh. All Rights Reserved.
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// ===== SCROLL PROGRESS & NAVBAR =====
+window.addEventListener('scroll', function() {
+    const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    const scrolled = (winScroll / height) * 100;
+    document.getElementById('scrollProgress').style.width = scrolled + '%';
+
+    const navbar = document.getElementById('navbar');
+    if (winScroll > 50) {
+        navbar.classList.add('scrolled');
+    } else {
+        navbar.classList.remove('scrolled');
+    }
+
+    const backToTop = document.getElementById('backToTop');
+    if (winScroll > 300) {
+        backToTop.classList.add('visible');
+    } else {
+        backToTop.classList.remove('visible');
+    }
+});
+
+function scrollToTop() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===== MOBILE MENU =====
+function toggleMenu() {
+    document.getElementById("menu").classList.toggle("show");
+}
+
+document.addEventListener('click', function(event) {
+    const menu = document.getElementById('menu');
+    const menuBtn = document.querySelector('.menu-btn');
+    if (!menu.contains(event.target) && !menuBtn.contains(event.target)) {
+        menu.classList.remove("show");
+    }
+});
+
+window.addEventListener('resize', function() {
+    if (window.innerWidth > 768) {
+        document.getElementById('menu').classList.remove("show");
+    }
+});
+
+// ===== BOOKING VARIABLES =====
+let selectedDish = "", price = 0, total = 0;
+let bookingData = {};
+let isMobileVerified = false;
+let generatedOTP = "";
+let otpTimerInterval;
+let paymentTimerInterval;
+let paymentTimeLeft = 300;
+let isPaymentCompleted = false;
+
+// UPI Configuration
+const UPI_ID = "63538448203@fam";
+const UPI_NAME = "Hotel Dwarkesh";
+
+const priceMap = {
+    "Gujarati Thali": 200,
+    "Punjabi Thali": 220,
+    "Rajasthani Thali": 210,
+    "South Indian Thali": 180,
+    "Paneer Dish": 250,
+    "Shahi Paneer": 260,
+    "Tandoori Roti": 35,
+    "Missi Roti": 50,
+    "Chaas": 40,
+    "Masala Chaas": 60
+};
+
+// ===== GET URL PARAMETERS =====
+function getUrlParams() {
+    const params = new URLSearchParams(window.location.search);
+    return {
+        dish: params.get('dish'),
+        price: params.get('price')
+    };
+}
+
+// ===== INITIALIZE PAGE =====
+document.addEventListener('DOMContentLoaded', function() {
+    const params = getUrlParams();
+    
+    if (params.dish && params.price) {
+        selectedDish = params.dish;
+        price = parseInt(params.price);
+        
+        document.getElementById("dish").value = selectedDish;
+        document.getElementById("price").value = price;
+        calculate();
+    }
+});
+
+function calculate() {
+    let qty = parseInt(document.getElementById("qty").value) || 1;
+    if (qty < 1) qty = 1;
+    if (qty > 50) qty = 50;
+    total = qty * price;
+    document.getElementById("total").innerText = total;
+}
+
+function changeDish() {
+    let dish = document.getElementById("dish").value;
+    if (dish && priceMap[dish]) {
+        price = priceMap[dish];
+        document.getElementById("price").value = price;
+        calculate();
+    }
+}
+
+function updateSubmitButton() {
+    const btn = document.getElementById("submitBtn");
+    if (isMobileVerified) {
+        btn.disabled = false;
+        btn.style.opacity = "1";
+        btn.innerText = "Proceed to Payment →";
+    } else {
+        btn.disabled = true;
+        btn.style.opacity = "0.5";
+        btn.innerText = "🔒 Verify Mobile First";
+    }
+}
+
+// ===== OTP FUNCTIONS =====
+async function sendOTP() {
+    const mobile = document.getElementById("mobile").value;
+    
+    if (!validateMobile(mobile)) {
+        showError('mobile', 'mobileError', true);
+        return;
+    }
+    
+    showError('mobile', 'mobileError', false);
+    
+    generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+    
+    const btn = document.getElementById("sendOtpBtn");
+    btn.innerText = "Sending...";
+    btn.disabled = true;
+    
+    try {
+        console.log("OTP for +91" + mobile + ": " + generatedOTP);
+        
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        
+        alert(`📱 OTP sent to +91${mobile}\n\nDemo OTP: ${generatedOTP}`);
+        
+        document.getElementById("otpSection").classList.add("active");
+        document.getElementById("sendOtpBtn").style.display = "none";
+        document.getElementById("mobile").disabled = true;
+        
+        startOTPTimer();
+        setTimeout(() => document.getElementById("otp1").focus(), 100);
+        
+    } catch (error) {
+        alert("Failed to send OTP. Please try again.");
+        btn.innerText = "📱 Send OTP";
+        btn.disabled = false;
+    }
+}
+
+function startOTPTimer() {
+    let seconds = 60;
+    const timerDiv = document.getElementById("otpTimer");
+    const resendBtn = document.getElementById("resendOtp");
+    
+    resendBtn.classList.remove("show");
+    timerDiv.classList.remove("expired");
+    timerDiv.innerHTML = 'Resend OTP in <span id="timer">60</span> seconds';
+    
+    clearInterval(otpTimerInterval);
+    
+    otpTimerInterval = setInterval(() => {
+        seconds--;
+        const span = document.getElementById("timer");
+        if (span) span.innerText = seconds;
+        
+        if (seconds <= 0) {
+            clearInterval(otpTimerInterval);
+            timerDiv.classList.add("expired");
+            timerDiv.innerHTML = "OTP expired";
+            resendBtn.classList.add("show");
+        }
+    }, 1000);
+}
+
+function resendOTP() {
+    sendOTP();
+}
+
+function moveToNext(current, nextId) {
+    if (current.value.length === 1) {
+        const next = document.getElementById(nextId);
+        if (next) next.focus();
+    }
+}
+
+function moveToPrev(event, currentId) {
+    if (event.key === "Backspace" && !event.target.value) {
+        const current = document.getElementById(currentId);
+        const prev = current.previousElementSibling;
+        if (prev && prev.classList.contains('otp-input')) {
+            prev.focus();
+        }
+    }
+}
+
+function verifyOTP() {
+    let enteredOTP = "";
+    for(let i=1; i<=6; i++) {
+        enteredOTP += document.getElementById("otp"+i).value;
+    }
+    
+    const otpError = document.getElementById("otpError");
+    
+    if (enteredOTP.length !== 6) {
+        otpError.innerText = "⚠️ Please enter complete 6-digit OTP";
+        otpError.classList.add("show");
+        return;
+    }
+    
+    if (enteredOTP === generatedOTP) {
+        isMobileVerified = true;
+        document.getElementById("otpSection").classList.remove("active");
+        document.getElementById("mobileVerified").classList.add("show");
+        updateSubmitButton();
+        clearInterval(otpTimerInterval);
+        alert("✅ Mobile number verified successfully!");
+    } else {
+        otpError.innerText = "⚠️ Invalid OTP. Please try again.";
+        otpError.classList.add("show");
+        
+        const otpSection = document.getElementById("otpSection");
+        otpSection.style.animation = "shake 0.5s ease";
+        setTimeout(() => {
+            otpSection.style.animation = "";
+        }, 500);
+    }
+}
+
+// ===== VALIDATION FUNCTIONS =====
+function showError(fieldId, errorId, show = true) {
+    const field = document.getElementById(fieldId);
+    const error = document.getElementById(errorId);
+    
+    if (show) {
+        field.classList.add('input-error');
+        field.classList.remove('input-success');
+        error.classList.add('show');
+    } else {
+        field.classList.remove('input-error');
+        field.classList.add('input-success');
+        error.classList.remove('show');
+    }
+}
+
+function clearAllErrors() {
+    const errors = document.querySelectorAll('.error-message');
+    const inputs = document.querySelectorAll('input, select');
+    
+    errors.forEach(error => error.classList.remove('show'));
+    inputs.forEach(input => {
+        input.classList.remove('input-error');
+        input.classList.remove('input-success');
+    });
+}
+
+function validateName(name) {
+    const regex = /^[a-zA-Z\s]{3,50}$/;
+    return regex.test(name.trim());
+}
+
+function validateMobile(mobile) {
+    const regex = /^[6-9]\d{9}$/;
+    return regex.test(mobile);
+}
+
+function validateEmail(email) {
+    if (!email) return true;
+    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return regex.test(email);
+}
+
+function validateQuantity(qty) {
+    return qty >= 1 && qty <= 50;
+}
+
+function validateTableNumber(table) {
+    if (!table) return true;
+    const num = parseInt(table);
+    return num >= 1 && num <= 50;
+}
+
+function validateAddress(address, orderType) {
+    if (orderType !== 'delivery') return true;
+    return address && address.trim().length >= 10;
+}
+
+// Real-time validation
+document.getElementById('guestName').addEventListener('blur', function() {
+    showError('guestName', 'nameError', !validateName(this.value));
+});
+
+document.getElementById('guestName').addEventListener('input', function() {
+    this.value = this.value.replace(/[^a-zA-Z\s]/g, '');
+    if (this.value.length >= 3) {
+        showError('guestName', 'nameError', false);
+    }
+});
+
+document.getElementById('mobile').addEventListener('blur', function() {
+    showError('mobile', 'mobileError', !validateMobile(this.value));
+});
+
+document.getElementById('mobile').addEventListener('input', function() {
+    this.value = this.value.replace(/\D/g, '').slice(0, 10);
+    if (this.value.length === 10 && validateMobile(this.value)) {
+        showError('mobile', 'mobileError', false);
+    }
+});
+
+document.getElementById('email').addEventListener('blur', function() {
+    if (this.value) {
+        showError('email', 'emailError', !validateEmail(this.value));
+    }
+});
+
+document.getElementById('qty').addEventListener('input', function() {
+    let val = parseInt(this.value);
+    if (val < 1) this.value = 1;
+    if (val > 50) this.value = 50;
+    showError('qty', 'qtyError', !validateQuantity(parseInt(this.value)));
+    calculate();
+});
+
+document.getElementById('orderType').addEventListener('change', function() {
+    showError('orderType', 'orderTypeError', !this.value);
+    
+    const tableField = document.getElementById('tableNumber');
+    const addressField = document.getElementById('deliveryAddress');
+    
+    if (this.value === 'dine-in') {
+        tableField.required = true;
+        addressField.required = false;
+    } else if (this.value === 'delivery') {
+        tableField.required = false;
+        addressField.required = true;
+    } else {
+        tableField.required = false;
+        addressField.required = false;
+    }
+});
+
+document.getElementById('tableNumber').addEventListener('input', function() {
+    showError('tableNumber', 'tableError', !validateTableNumber(this.value));
+});
+
+document.getElementById('deliveryAddress').addEventListener('blur', function() {
+    const orderType = document.getElementById('orderType').value;
+    showError('deliveryAddress', 'addressError', !validateAddress(this.value, orderType));
+});
+
+document.getElementById('dish').addEventListener('change', function() {
+    showError('dish', 'dishError', !this.value);
+});
+
+// Form submission
+document.getElementById("dishBookingForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    
+    if (!isMobileVerified) {
+        alert("⚠️ Please verify your mobile number first!");
+        return;
+    }
+    
+    let isValid = true;
+    
+    const name = document.getElementById("guestName").value;
+    if (!validateName(name)) {
+        showError('guestName', 'nameError', true);
+        isValid = false;
+    }
+    
+    const mobile = document.getElementById("mobile").value;
+    if (!validateMobile(mobile)) {
+        showError('mobile', 'mobileError', true);
+        isValid = false;
+    }
+    
+    const email = document.getElementById("email").value;
+    if (email && !validateEmail(email)) {
+        showError('email', 'emailError', true);
+        isValid = false;
+    }
+    
+    const dish = document.getElementById("dish").value;
+    if (!dish) {
+        showError('dish', 'dishError', true);
+        isValid = false;
+    }
+    
+    const qty = parseInt(document.getElementById("qty").value);
+    if (!validateQuantity(qty)) {
+        showError('qty', 'qtyError', true);
+        isValid = false;
+    }
+    
+    const orderType = document.getElementById("orderType").value;
+    if (!orderType) {
+        showError('orderType', 'orderTypeError', true);
+        isValid = false;
+    }
+    
+    const tableNumber = document.getElementById("tableNumber").value;
+    if (orderType === 'dine-in' && !validateTableNumber(tableNumber)) {
+        showError('tableNumber', 'tableError', true);
+        isValid = false;
+    }
+    
+    const address = document.getElementById("deliveryAddress").value;
+    if (orderType === 'delivery' && !validateAddress(address, orderType)) {
+        showError('deliveryAddress', 'addressError', true);
+        isValid = false;
+    }
+    
+    if (!isValid) {
+        const form = document.querySelector('.booking-form-container');
+        form.style.animation = 'shake 0.5s ease';
+        setTimeout(() => {
+            form.style.animation = '';
+        }, 500);
+        return;
+    }
+    
+    bookingData = {
+        name: name,
+        mobile: mobile,
+        email: email,
+        dish: dish,
+        price: price,
+        quantity: qty,
+        orderType: orderType,
+        tableNumber: tableNumber,
+        address: address,
+        total: total,
+        date: new Date().toLocaleString(),
+        orderId: "HD" + Date.now(),
+        paymentStatus: "PENDING",
+        orderStatus: "PENDING_PAYMENT"
+    };
+    
+    showPaymentSection();
+});
+
+// ===== PAYMENT FUNCTIONS =====
+function showPaymentSection() {
+    document.getElementById("paymentSection").classList.add("active");
+    document.getElementById("paymentAmount").innerText = total;
+    document.getElementById("upiInstructionAmount").innerText = total;
+    
+    // Reset all states
+    document.getElementById("paymentSuccess").style.display = "none";
+    document.getElementById("paymentCancelled").classList.remove("show");
+    document.getElementById("paymentActionButtons").style.display = "block";
+    document.getElementById("paymentTimerSection").style.display = "block";
+    document.getElementById("paymentStatusBox").className = "payment-status-box pending";
+    document.getElementById("paymentStatusBox").innerHTML = '<div style="font-size: 1.1rem; margin-bottom: 10px;">⏳ Waiting for Payment</div><div style="font-size: 0.9rem;">Please complete the payment to confirm your order</div>';
+    document.getElementById("paymentStatusBox").style.display = "block";
+    
+    // Start 5 minute timer
+    paymentTimeLeft = 300;
+    startPaymentTimer();
+    
+    // Scroll to payment section
+    document.getElementById("paymentSection").scrollIntoView({ behavior: 'smooth' });
+    
+    // Auto-open UPI app after 2 seconds
+    setTimeout(() => {
+        openUPIApp();
+    }, 2000);
+}
+
+function startPaymentTimer() {
+    clearInterval(paymentTimerInterval);
+    
+    paymentTimerInterval = setInterval(() => {
+        paymentTimeLeft--;
+        
+        const minutes = Math.floor(paymentTimeLeft / 60);
+        const seconds = paymentTimeLeft % 60;
+        document.getElementById("paymentTimer").innerText = 
+            `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        
+        if (paymentTimeLeft <= 0) {
+            clearInterval(paymentTimerInterval);
+            autoCancelPayment();
+        }
+    }, 1000);
+}
+
+function autoCancelPayment() {
+    document.getElementById("paymentTimerSection").style.display = "none";
+    document.getElementById("paymentActionButtons").style.display = "none";
+    document.getElementById("paymentStatusBox").style.display = "none";
+    document.getElementById("paymentCancelled").classList.add("show");
+    
+    bookingData.orderStatus = "CANCELLED";
+    bookingData.paymentStatus = "TIMEOUT";
+    
+    alert("⏰ Time's up!\n\nYour order has been automatically cancelled due to non-payment within 5 minutes.\n\nPlease try again.");
+}
+
+function retryPayment() {
+    document.getElementById("paymentCancelled").classList.remove("show");
+    showPaymentSection();
+}
+
+// ===== UPI FUNCTIONS =====
+function copyUPIId() {
+    const upiId = UPI_ID;
+    
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(upiId).then(() => {
+            showCopySuccess();
+        }).catch(err => {
+            fallbackCopy(upiId);
+        });
+    } else {
+        fallbackCopy(upiId);
+    }
+}
+
+function fallbackCopy(text) {
+    const textArea = document.createElement("textarea");
+    textArea.value = text;
+    textArea.style.position = "fixed";
+    textArea.style.left = "-9999px";
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+    
+    try {
+        document.execCommand('copy');
+        showCopySuccess();
+    } catch (err) {
+        alert("UPI ID: " + text + "\n\nPlease copy manually");
+    }
+    
+    document.body.removeChild(textArea);
+}
+
+function showCopySuccess() {
+    const copyBtn = document.querySelector('.upi-id-copy');
+    const originalText = copyBtn.innerText;
+    copyBtn.innerText = "✅ Copied!";
+    
+    setTimeout(() => {
+        copyBtn.innerText = originalText;
+    }, 2000);
+    
+    alert("✅ UPI ID copied: " + UPI_ID);
+}
+
+function openUPIApp() {
+    const upiUrl = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(UPI_NAME)}&am=${total}&cu=INR&tn=${encodeURIComponent('Order ' + bookingData.orderId)}&mc=5812`;
+    
+    window.location.href = upiUrl;
+    
+    setTimeout(() => {
+        if (!isPaymentCompleted) {
+            alert(`📱 Opening UPI App...\n\nAmount: ₹${total}\nUPI ID: ${UPI_ID}\n\nIf app didn't open automatically:\n1. Scan the QR code shown above, OR\n2. Copy UPI ID and pay manually`);
+        }
+    }, 500);
+}
+
+function verifyPaymentSuccess() {
+    clearInterval(paymentTimerInterval);
+    isPaymentCompleted = true;
+    
+    document.getElementById("paymentTimerSection").style.display = "none";
+    document.getElementById("paymentActionButtons").style.display = "none";
+    document.getElementById("paymentStatusBox").className = "payment-status-box success";
+    document.getElementById("paymentStatusBox").innerHTML = '<div style="font-size: 1.2rem; margin-bottom: 10px;">✅ Payment Verified</div><div style="font-size: 0.9rem;">Your payment has been confirmed</div>';
+    
+    bookingData.paymentStatus = "PAID";
+    bookingData.paymentMethod = "UPI";
+    bookingData.orderStatus = "CONFIRMED";
+    bookingData.paymentTime = new Date().toLocaleString();
+    
+    document.getElementById("paymentSuccess").style.display = "block";
+    document.getElementById("orderIdDisplay").innerText = "Order ID: " + bookingData.orderId;
+    
+    sendOrderConfirmation();
+    
+    setTimeout(() => {
+        alert(`✅ ORDER CONFIRMED!\n\nOrder ID: ${bookingData.orderId}\nAmount Paid: ₹${bookingData.total}\nPayment Method: UPI\nStatus: CONFIRMED\n\nThank you for your order!`);
+    }, 500);
+}
+
+function paymentFailed() {
+    clearInterval(paymentTimerInterval);
+    
+    document.getElementById("paymentTimerSection").style.display = "none";
+    document.getElementById("paymentActionButtons").style.display = "none";
+    document.getElementById("paymentStatusBox").className = "payment-status-box failed";
+    document.getElementById("paymentStatusBox").innerHTML = '<div style="font-size: 1.2rem; margin-bottom: 10px;">❌ Payment Failed</div><div style="font-size: 0.9rem;">Your order has been cancelled</div>';
+    
+    bookingData.paymentStatus = "FAILED";
+    bookingData.orderStatus = "CANCELLED";
+    
+    setTimeout(() => {
+        document.getElementById("paymentStatusBox").style.display = "none";
+        document.getElementById("paymentCancelled").classList.add("show");
+    }, 1500);
+    
+    alert("❌ Payment Failed or Cancelled\n\nYour order has been cancelled.\n\nYou can try again by clicking 'Try Again' button.");
+}
+
+function sendOrderConfirmation() {
+    console.log("Order confirmed:", bookingData);
+}
+
+// ===== DOWNLOAD BILL =====
+function downloadBill() {
+    if (!window.jspdf) {
+        alert("PDF library loading... please try again in a moment.");
+        return;
+    }
+
+    const { jsPDF } = window.jspdf;
+
+    let doc = new jsPDF();
+
+    // Header
+    doc.setFillColor(255, 106, 0);
+    doc.rect(0, 0, 210, 45, 'F');
+
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(24);
+    doc.setFont("helvetica", "bold");
+    doc.text("HOTEL DWARKESH", 105, 20, { align: "center" });
+
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "normal");
+    doc.text("Food Order Receipt", 105, 30, { align: "center" });
+    doc.text("Thank you for dining with us!", 105, 38, { align: "center" });
+
+    // Border
+    doc.setDrawColor(255, 106, 0);
+    doc.setLineWidth(1.5);
+    doc.roundedRect(10, 52, 190, 230, 8, 8);
+
+    // Order Details
+    let y = 70;
+    
+    function row(label, value) {
+        doc.setTextColor(80, 80, 80);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(11);
+        doc.text(label, 25, y);
+        doc.setTextColor(0, 0, 0);
+        doc.setFont("helvetica", "normal");
+        doc.text(String(value || "-"), 90, y);
+        y += 10;
+    }
+
+    doc.setFontSize(14);
+    doc.setTextColor(255, 106, 0);
+    doc.setFont("helvetica", "bold");
+    doc.text("ORDER DETAILS", 105, y, { align: "center" });
+    y += 15;
+
+    row("Order ID:", bookingData.orderId);
+    row("Customer:", bookingData.name);
+    row("Mobile:", bookingData.mobile);
+    if (bookingData.email) row("Email:", bookingData.email);
+    row("Date:", bookingData.date);
+    row("Order Type:", bookingData.orderType.toUpperCase());
+    if (bookingData.tableNumber) row("Table No:", bookingData.tableNumber);
+    if (bookingData.address) {
+        doc.setTextColor(80, 80, 80);
+        doc.setFont("helvetica", "bold");
+        doc.text("Address:", 25, y);
+        doc.setTextColor(0, 0, 0);
+        doc.setFont("helvetica", "normal");
+        doc.text(bookingData.address.substring(0, 50), 90, y);
+        if (bookingData.address.length > 50) {
+            y += 6;
+            doc.text(bookingData.address.substring(50, 100), 90, y);
+        }
+        y += 10;
+    }
+    
+    y += 5;
+    doc.setTextColor(80, 80, 80);
+    doc.setFont("helvetica", "bold");
+    doc.text("Payment:", 25, y);
+    
+    if (bookingData.paymentStatus === "PAID") {
+        doc.setTextColor(46, 213, 115);
+    } else {
+        doc.setTextColor(255, 106, 0);
+    }
+    doc.setFont("helvetica", "normal");
+    doc.text("UPI (" + bookingData.paymentStatus + ")", 90, y);
+    y += 15;
+
+    // Table Header
+    doc.setFillColor(255, 106, 0);
+    doc.rect(20, y, 170, 12, "F");
+
+    doc.setTextColor(255, 255, 255);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(12);
+    doc.text("Item", 25, y + 8);
+    doc.text("Price", 85, y + 8);
+    doc.text("Qty", 125, y + 8);
+    doc.text("Amount", 175, y + 8, { align: "right" });
+
+    y += 18;
+
+    // Table Row
+    doc.setFillColor(245, 245, 245);
+    doc.rect(20, y - 5, 170, 12, "F");
+
+    doc.setTextColor(0, 0, 0);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(11);
+    doc.text(bookingData.dish, 25, y + 3);
+    doc.text("₹" + bookingData.price, 85, y + 3);
+    doc.text(bookingData.quantity.toString(), 128, y + 3);
+    doc.text("₹" + bookingData.total, 175, y + 3, { align: "right" });
+
+    y += 25;
+
+    // Total
+    doc.setDrawColor(200, 200, 200);
+    doc.line(20, y - 5, 190, y - 5);
+    
+    y += 10;
+    doc.setTextColor(255, 106, 0);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(16);
+    doc.text("Grand Total: ₹" + bookingData.total, 105, y, { align: "center" });
+
+    // Status
+    y += 10;
+    if (bookingData.orderStatus === "CONFIRMED") {
+        doc.setTextColor(46, 213, 115);
+        doc.text("✅ ORDER CONFIRMED", 105, y, { align: "center" });
+    } else {
+        doc.setTextColor(255, 71, 87);
+        doc.text("❌ ORDER CANCELLED", 105, y, { align: "center" });
+    }
+
+    // QR Code
+    try {
+        const qrCanvas = document.createElement("canvas");
+        new QRCode(qrCanvas, {
+            text: `Hotel Dwarkesh | Order: ${bookingData.orderId} | ${bookingData.name} | ₹${bookingData.total} | ${bookingData.orderStatus}`,
+            width: 70,
+            height: 70
+        });
+
+        setTimeout(() => {
+            const img = qrCanvas.querySelector("img") || qrCanvas.querySelector("canvas");
+            if (img) {
+                doc.addImage(img, "PNG", 160, y + 10, 30, 30);
+            }
+
+            // Footer
+            doc.setFont("helvetica", "italic");
+            doc.setFontSize(10);
+            doc.setTextColor(100, 100, 100);
+            doc.text("This is a computer generated receipt.", 105, 270, { align: "center" });
+            doc.text("For queries, contact: +91 6353848203", 105, 278, { align: "center" });
+
+            doc.save("Hotel_Dwarkesh_" + bookingData.orderId + ".pdf");
+        }, 500);
+    } catch(e) {
+        doc.setFont("helvetica", "italic");
+        doc.setFontSize(10);
+        doc.setTextColor(100, 100, 100);
+        doc.text("This is a computer generated receipt.", 105, 270, { align: "center" });
+        doc.text("For queries, contact: +91 6353848203", 105, 278, { align: "center" });
+
+        doc.save("Hotel_Dwarkesh_" + bookingData.orderId + ".pdf");
+    }
+}
+</script>
+
+</body>
+</html>

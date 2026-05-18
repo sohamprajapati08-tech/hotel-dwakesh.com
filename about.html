@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Dwarkesh - About Us</title>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* ===== LOADING SCREEN ===== */
+        .loader-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100000;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        .loader-container.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .loader-content {
+            text-align: center;
+            animation: loaderFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes loaderFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .loader-logo {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #ff6a00;
+            text-shadow: 0 0 40px rgba(255, 106, 0, 0.8), 0 0 80px rgba(255, 106, 0, 0.4);
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+        }
+
+        .loader-logo span {
+            color: #fff;
+            display: inline-block;
+            animation: letterGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes letterGlow {
+            from { text-shadow: 0 0 20px rgba(255,255,255,0.5); }
+            to { text-shadow: 0 0 40px rgba(255,255,255,1), 0 0 60px rgba(255,106,0,0.8); }
+        }
+
+        .loader-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255,255,255,0.1);
+            border-top-color: #ff6a00;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loader-text {
+            color: #fff;
+            font-size: 1.1rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            animation: textPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes textPulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+
+        .loader-bar-container {
+            width: 250px;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            margin-top: 30px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .loader-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6a00, #ff8c00, #ffb700);
+            width: 0%;
+            animation: loadProgress 2.5s ease-in-out forwards;
+            box-shadow: 0 0 10px rgba(255,106,0,0.8);
+        }
+
+        @keyframes loadProgress {
+            0% { width: 0%; }
+            50% { width: 60%; }
+            100% { width: 100%; }
+        }
+
+        .loader-percentage {
+            color: #ff6a00;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        /* ===== SCROLL PROGRESS BAR ===== */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 4px;
+            background: linear-gradient(90deg, #ff6a00, #ff8c00);
+            z-index: 100001;
+            transition: width 0.1s ease;
+        }
+
+        /* ===== BACK TO TOP BUTTON ===== */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #ff6a00, #ff8c00);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 9999;
+            box-shadow: 0 5px 20px rgba(255, 106, 0, 0.4);
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 10px 30px rgba(255, 106, 0, 0.6);
+        }
+
+        @keyframes zoomOutFade {
+            0% {
+                transform: scale(1.3);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background-color: darkslategrey;
+            background-size: cover;
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== NAVBAR ===== */
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 40px;
+            background: rgba(255, 255, 255, 0.95);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .nav.scrolled {
+            padding: 8px 40px;
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            color: #333;
+            transition: transform 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        .logo span {
+            color: #ff6a00;
+            display: inline-block;
+            animation: logoBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes logoBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        .menu {
+            display: flex;
+            gap: 15px;
+        }
+
+        .menu a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,106,0,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .menu a:hover::before {
+            left: 100%;
+        }
+
+        .menu a:hover {
+            color: #ff6a00;
+            background: rgba(255, 106, 0, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 106, 0, 0.3);
+        }
+
+        .menu-btn {
+            display: none;
+            font-size: 26px;
+            cursor: pointer;
+            color: #333;
+        }
+
+        .menu-btn:hover {
+            color: #ff6a00;
+        }
+
+        header.main-header {
+            height: 50vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+            font-size: 3rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 8px #000;
+            margin-top: 50px;
+            position: relative;
+        }
+
+        header.main-header::after {
+            content: '';
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, #ff6a00, #ff8c00);
+            border-radius: 2px;
+            animation: lineGrow 1s ease-out forwards;
+        }
+
+        @keyframes lineGrow {
+            from { width: 0; }
+            to { width: 100px; }
+        }
+
+        .about-section {
+            padding: 50px 20px;
+            background: rgba(255, 255, 255, 0.281);
+            text-align: center;
+            backdrop-filter: blur(5px);
+            border-radius: 30px;
+            margin: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .about-section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #ff6a00;
+            text-shadow: 1px 1px 4px #000;
+            position: relative;
+            display: inline-block;
+        }
+
+        .about-section h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: #ff6a00;
+            border-radius: 2px;
+        }
+
+        .about-section p {
+            margin-bottom: 40px;
+            font-size: 1.2rem;
+            color: white;
+            text-shadow: 1px 1px 3px #000;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .about-card {
+            background: rgba(0, 0, 0, 0.678);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255,255,255,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .about-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #ff6a00, #ff8c00);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+
+        .about-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .about-card:hover {
+            transform: translateY(-15px) scale(1.03);
+            background: rgba(255,255,255,0.2);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+        }
+
+        .about-card h3 {
+            color: #ff6a00;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+
+        .about-card p {
+            color: rgb(255, 255, 255);
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 0;
+        }
+
+        .icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #ff6a00;
+            transition: transform 0.3s ease;
+        }
+
+        .about-card:hover .icon {
+            transform: scale(1.2) rotate(5deg);
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background: linear-gradient(135deg, #222, #444);
+            color: white;
+            padding: 40px 20px 20px;
+            font-size: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #ff6a00, transparent);
+            animation: footerLine 3s ease-in-out infinite;
+        }
+
+        @keyframes footerLine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .footer-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        footer h4 {
+            margin-bottom: 15px;
+            color: #ff6a00;
+            font-size: 16px;
+            transition: transform 0.3s ease;
+        }
+
+        footer h4:hover {
+            transform: translateX(5px);
+        }
+
+        footer a {
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-block;
+            position: relative;
+        }
+
+        footer a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #ff6a00;
+            transition: width 0.3s ease;
+        }
+
+        footer a:hover {
+            color: #ff6a00;
+            transform: translateX(5px);
+        }
+
+        footer a:hover::after {
+            width: 100%;
+        }
+
+        .copyright {
+            text-align: center;
+            font-size: 13px;
+            opacity: 0.85;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .footer-inner {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 25px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav {
+                padding: 12px 20px;
+            }
+
+            .menu {
+                display: none;
+                flex-direction: column;
+                width: 100%;
+                background: rgba(255,255,255,0.98);
+                position: absolute;
+                top: 60px;
+                left: 0;
+                padding: 10px 0;
+                box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+                backdrop-filter: blur(10px);
+            }
+
+            .menu.show {
+                display: flex;
+            }
+
+            .menu a {
+                margin: 0;
+                padding: 12px 20px;
+                border-bottom: 1px solid #eee;
+                width: 100%;
+                text-align: center;
+            }
+
+            .menu-btn {
+                display: block;
+            }
+
+            header.main-header {
+                font-size: 2rem;
+                height: 40vh;
+                margin-top: 60px;
+            }
+
+            .about-section {
+                margin: 10px;
+                padding: 30px 15px;
+            }
+
+            .about-section h2 {
+                font-size: 2rem;
+            }
+
+            .about-section p {
+                font-size: 1rem;
+            }
+
+            .footer-inner {
+                grid-template-columns: 1fr;
+                gap: 25px;
+                text-align: left;
+            }
+
+            .loader-logo {
+                font-size: 2rem;
+            }
+
+            .back-to-top {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+                bottom: 20px;
+                right: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 18px;
+            }
+
+            header.main-header {
+                font-size: 1.5rem;
+                height: 35vh;
+            }
+
+            .about-section h2 {
+                font-size: 1.8rem;
+            }
+
+            .about-card {
+                padding: 20px;
+            }
+
+            .about-card h3 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+
+</head>
+<body>
+
+
+
+<!-- SCROLL PROGRESS -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- BACK TO TOP -->
+<div class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</div>
+
+<div class="nav" id="navbar">
+    <div class="logo"><span>HOTEL</span> DWARKESH</div>
+    <div class="menu" id="menu">
+        <a href="home.html">Home</a>
+        <a href="menu.html">Menu</a>
+        <a href="gallary.html">Gallery</a>
+        <a href="room buking page.html">Room book</a>
+        <a href="contact.html">Contact</a>
+        <a href="about.html">About</a>
+    </div>
+    <div class="menu-btn" onclick="toggleMenu()">☰</div>
+</div>
+
+<header class="main-header" data-aos="fade-down">
+    About Hotel Dwarkesh
+</header>
+
+<section class="about-section">
+    <h2 data-aos="fade-up">Our Story</h2>
+    <p data-aos="fade-up" data-aos-delay="100">Welcome to Hotel Dwarkesh, where comfort meets luxury. Since our establishment, we have been dedicated to providing exceptional hospitality and unforgettable experiences to our guests.</p>
+
+    <div class="about-grid">
+        <div class="about-card" data-aos="fade-up" data-aos-delay="100">
+            <div class="icon">🏨</div>
+            <h3>Our Mission</h3>
+            <p>To provide world-class hospitality with a personal touch, ensuring every guest feels at home away from home.</p>
+        </div>
+
+        <div class="about-card" data-aos="fade-up" data-aos-delay="150">
+            <div class="icon">👥</div>
+            <h3>Our Team</h3>
+            <p>Dedicated professionals committed to making your stay comfortable and memorable with their exceptional service.</p>
+        </div>
+
+        <div class="about-card" data-aos="fade-up" data-aos-delay="200">
+            <div class="icon">⭐</div>
+            <h3>Why Choose Us</h3>
+            <p>Premium amenities, strategic location, and a team that goes above and beyond to exceed your expectations.</p>
+        </div>
+
+        <div class="about-card" data-aos="fade-up" data-aos-delay="250">
+            <div class="icon">🎯</div>
+            <h3>Our Values</h3>
+            <p>Integrity, excellence, and guest satisfaction are at the core of everything we do.</p>
+        </div>
+
+        <div class="about-card" data-aos="fade-up" data-aos-delay="300">
+            <div class="icon">🏆</div>
+            <h3>Achievements</h3>
+            <p>Recognized as one of the top hotels in the region with numerous awards for service excellence.</p>
+        </div>
+
+        <div class="about-card" data-aos="fade-up" data-aos-delay="350">
+            <div class="icon">🌟</div>
+            <h3>Guest Experience</h3>
+            <p>Thousands of satisfied guests have made us their preferred choice for accommodation and dining.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer>
+    <div class="footer-inner">
+
+        <!-- Contact -->
+        <div class="footer-box" data-aos="fade-up" data-aos-delay="100">
+            <h4>📞 Contact Info</h4>
+            <p>Mobile: +91 6353848203</p>
+            <p>Mobile: +91 6353848203</p>
+            <p>Email: hoteldwarkesh08@gmail.com</p>
+        </div>
+
+        <!-- Links -->
+        <div class="footer-box" data-aos="fade-up" data-aos-delay="200">
+            <h4>🔗 Quick Links</h4>
+            <a href="home.html">Home</a><br>
+            <a href="menu.html">Menu</a><br>
+            <a href="gallary.html">Gallery</a><br>
+            <a href="room buking page.html">Room Book</a><br>
+            <a href="contact.html">Contact</a><br>
+            <a href="about.html">About</a><br>
+        </div>
+
+        <!-- Social -->
+        <div data-aos="fade-up" data-aos-delay="300">
+            <h4>Social Media</h4>
+            <div><a href="https://www.instagram.com/your_username/" target="_blank">
+                <img src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png" width="35" style="margin:10px;">
+            </a>
+            </div>
+            <div><a href="https://www.facebook.com/your_username/" target="_blank">
+                <img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" width="35" style="margin:10px;">
+            </a></div>
+            <div><a href="https://twitter.com/your_username/" target="_blank">
+                <img src="https://cdn-icons-png.flaticon.com/512/733/733579.png" width="35" style="margin:10px;">
+            </a></div>
+        </div>
+
+        <!-- Owner -->
+        <div class="footer-box" data-aos="fade-up" data-aos-delay="400">
+            <h4>👑 Owners</h4>
+            <p>Soham Prajapati</p>
+            <p>Kishan Rajpurohit</p>
+        </div>
+
+    </div>
+
+    <div class="copyright">
+        © 2026 Hotel Dwarkesh. All Rights Reserved.
+    </div>
+</footer>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+<script>
+    // Initialize AOS
+    AOS.init({
+        duration: 800,
+        easing: 'ease-out-cubic',
+        once: true,
+        offset: 100
+    });
+
+    // ===== LOADING SCREEN =====
+    let loadProgress = 0;
+    const loaderPercent = document.getElementById('loaderPercent');
+
+    const progressInterval = setInterval(() => {
+        loadProgress += Math.floor(Math.random() * 15) + 5;
+        if (loadProgress > 100) loadProgress = 100;
+        loaderPercent.textContent = loadProgress + '%';
+        if (loadProgress === 100) clearInterval(progressInterval);
+    }, 200);
+
+    window.addEventListener('load', function() {
+        setTimeout(function() {
+            document.getElementById('loader').classList.add('hidden');
+        }, 2800);
+    });
+
+    // ===== SCROLL PROGRESS & NAVBAR =====
+    window.addEventListener('scroll', function() {
+        const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+        const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const scrolled = (winScroll / height) * 100;
+        document.getElementById('scrollProgress').style.width = scrolled + '%';
+
+        const navbar = document.getElementById('navbar');
+        if (winScroll > 50) {
+            navbar.classList.add('scrolled');
+        } else {
+            navbar.classList.remove('scrolled');
+        }
+
+        const backToTop = document.getElementById('backToTop');
+        if (winScroll > 300) {
+            backToTop.classList.add('visible');
+        } else {
+            backToTop.classList.remove('visible');
+        }
+    });
+
+    function scrollToTop() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ===== MOBILE MENU =====
+    function toggleMenu() {
+        document.getElementById("menu").classList.toggle("show");
+    }
+
+    // Close menu when clicking outside
+    document.addEventListener('click', function(event) {
+        const menu = document.getElementById('menu');
+        const menuBtn = document.querySelector('.menu-btn');
+
+        if (window.innerWidth <= 768) {
+            if (!menu.contains(event.target) && !menuBtn.contains(event.target)) {
+                menu.classList.remove('show');
+            }
+        }
+    });
+
+    // Close menu on window resize above mobile
+    window.addEventListener('resize', function() {
+        if (window.innerWidth > 768) {
+            document.getElementById('menu').classList.remove('show');
+        }
+    });
+</script>
+
+</body>
+</html>
